@@ -34,6 +34,10 @@ Never commit `.dev.vars`, OAuth tokens, API keys or private data.
 ## Optional Scrapling integration
 [Scrapling](https://github.com/D4Vinci/Scrapling) is a separate Python-based scraping and MCP project. It cannot run inside the TypeScript Cloudflare Worker. UMBRA documents it as an optional local Python sidecar under [integrations/scrapling](integrations/scrapling/README.md). It is not installed in a live runtime, connected to ChatGPT, or deployed by this repository change. Follow the documented UMBRA public-data-only safeguards before use.
 
+## Connecting the Python sidecar to ChatGPT
+
+See [ChatGPT connection requirements](integrations/scrapling/CHATGPT_CONNECTION.md) for current account eligibility, remote MCP requirements, and the safe installation checklist. The current ChatGPT Free account cannot add a custom MCP server, and ChatGPT mobile does not support the connection setup flow.
+
 ## UMBRA safeguards
 - Target fixed operating cost: £0/month unless explicitly approved.
 - Cleared customer funds and approved terms before supplier/provider commitments or fulfilment.
