@@ -1,0 +1,6 @@
+name = "umbra-operations-mcp"
+main = "src/index.ts"
+compatibility_date = "2026-12-25"
+workers_dev = true
+
+# Add secrets with wrangler secret put; never store credentials here.
