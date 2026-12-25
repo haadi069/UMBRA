@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "Scrapling": {
+      "command": "/absolute/path/to/UMBRA/.venv/bin/scrapling-mcp"
+    }
+  }
+}

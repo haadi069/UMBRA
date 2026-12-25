@@ -31,6 +31,9 @@ npm run typecheck
 
 Never commit `.dev.vars`, OAuth tokens, API keys or private data.
 
+## Optional Scrapling integration
+[Scrapling](https://github.com/D4Vinci/Scrapling) is a separate Python-based scraping and MCP project. It cannot run inside the TypeScript Cloudflare Worker. UMBRA documents it as an optional local Python sidecar under [integrations/scrapling](integrations/scrapling/README.md). It is not installed in a live runtime, connected to ChatGPT, or deployed by this repository change. Follow the documented UMBRA public-data-only safeguards before use.
+
 ## UMBRA safeguards
 - Target fixed operating cost: £0/month unless explicitly approved.
 - Cleared customer funds and approved terms before supplier/provider commitments or fulfilment.
