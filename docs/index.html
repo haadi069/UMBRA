@@ -240,10 +240,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <div class="list-item"><div><b>Transactions in selected period</b><small id="statementCount">0 transactions</small></div><span class="pill" id="statementPeriod">Calendar year</span></div>
  <div class="list-item"><div><b>Current combined demo balance</b><small>Live demo balance now · not a historical closing balance</small></div><b id="statementCurrentBalance">£0.00</b></div>
  <div class="inline-fields" style="margin-top:16px">
-  <button class="primary" id="downloadStatementCsv" type="button">Download CSV</button>
-  <button class="secondary" id="printStatement" type="button">Print / Save as PDF</button>
+  <button class="primary" id="downloadStatementPdf" type="button">Download PDF statement</button>
  </div>
- <p id="statementMessage" class="notice" role="status">CSV downloads directly. To create a PDF on mobile, choose “Save as PDF” in your browser's print options.</p>
+ <p id="statementMessage" class="notice" role="status">Download a PDF for the selected month or full calendar year. Demo records only.</p>
  <div class="section-head"><h3>Statement transaction list</h3></div>
  <div id="statementRows" class="transactions"></div>
 </div>
@@ -291,7 +290,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <div id="faqList" style="margin-top:14px">
   <details class="faq-item"><summary>Is UMBRA FINANCIAL BANKING a real bank?</summary><p>No. This is a non-production product demonstration. UMBRA is not represented here as an authorised bank or payment institution. No real accounts, deposits, e-money or payment services are provided.</p></details>
   <details class="faq-item"><summary>Can I send or receive real money?</summary><p>No. Send, receive and recurring-payment journeys only change fictional balances and records stored in this browser. No payment network or bank is connected.</p><button class="secondary" data-go="transfer" type="button">View Send Money demo</button></details>
-  <details class="faq-item"><summary>Where can I download an annual statement?</summary><p>Open Statements from the main Menu, choose a year and either a month or the full year, then download a CSV. You can also use Print / Save as PDF and choose “Save as PDF” in your browser. These are synthetic demo records, not official bank statements.</p><button class="secondary" data-go="statements" type="button">Open Statements</button></details>
+  <details class="faq-item"><summary>Where can I download an annual statement?</summary><p>Open Statements from the main Menu, choose a year and either a month or the full year, then select Download PDF statement. These are synthetic demo records, not official bank statements.</p><button class="secondary" data-go="statements" type="button">Open Statements</button></details>
   <details class="faq-item"><summary>Do statements include all my activity?</summary><p>The monthly or annual statement is generated from the same demo transaction list used by Activity. It shows combined activity across the three demo accounts because this prototype does not reliably associate every historic transaction with an individual account.</p><button class="secondary" data-go="activity" type="button">View Activity</button></details>
   <details class="faq-item"><summary>Can I upload identity documents and become verified?</summary><p>No real document upload or identity verification is connected. The Profile screen stores only a filename and demo status locally. The verification badge remains Not verified until a properly authorised verification service and reviewer exist.</p><button class="secondary" data-go="profile" type="button">Open Profile</button></details>
   <details class="faq-item"><summary>Does UMBRA calculate my tax or submit returns?</summary><p>No. The Tax Centre classifies synthetic incoming transactions for demonstration only. It is not connected to HMRC, does not calculate a final tax liability and cannot file a tax return.</p><button class="secondary" data-go="tax" type="button">Open Tax Centre</button></details>
@@ -375,20 +374,27 @@ function renderStatements(){
  document.getElementById("statementCount").textContent=rows.length+" transaction"+(rows.length===1?"":"s");document.getElementById("statementPeriod").textContent=statementPeriod().label;document.getElementById("statementCurrentBalance").textContent=money(total());
  document.getElementById("statementRows").innerHTML=rows.length?rows.map(t=>'<div class="statement-row"><div><b>'+safe(t.title)+'</b><small>'+safe(t.date)+' · '+safe(t.reference||t.id)+'</small></div><b class="'+(t.direction==="in"?"positive":"")+'">'+(t.direction==="in"?"+":"−")+money(t.amount)+'</b></div>').join(""):'<div class="statement-empty">No demo transactions recorded for '+safe(statementPeriod().label)+'.</div>';
 }
-function statementCsv(){
- const rows=[["UMBRA FINANCIAL BANKING DEMO — NOT AN OFFICIAL BANK STATEMENT"],["Statement period",statementPeriod().label],["Transaction ID","Date","Description","Direction","Amount GBP","Reference"],...statementTransactions().map(t=>[t.id,t.date,t.title,t.direction,t.amount,t.reference||""])];
- return rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
-}
 function downloadStatement(){
- const period=statementPeriod(),blob=new Blob([statementCsv()],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="umbra-demo-"+period.slug+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
- document.getElementById("statementMessage").textContent="Demo statement CSV downloaded. This is not an official bank statement.";
-}
-function printStatement(){
- const year=statementPeriod().label,rows=statementTransactions(),credits=rows.filter(t=>t.direction==="in").reduce((n,t)=>n+t.amount,0),debits=rows.filter(t=>t.direction!=="in").reduce((n,t)=>n+t.amount,0),w=window.open("","_blank");
- if(!w){document.getElementById("statementMessage").textContent="Your browser blocked the print window. Allow pop-ups for this site, then try again.";return;}
- const body=rows.map(t=>'<tr><td>'+safe(t.date)+'</td><td>'+safe(t.title)+'</td><td>'+safe(t.direction==="in"?"Money in":"Money out")+'</td><td>'+money(t.amount)+'</td><td>'+safe(t.reference||t.id)+'</td></tr>').join("");
- w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>UMBRA Demo Statement '+year+'</title><style>body{font:12px Arial,sans-serif;color:#111;padding:28px}h1{font-size:22px;margin-bottom:4px}.warning{padding:12px;background:#fff2cc;border:1px solid #d5a800;font-weight:bold;margin:18px 0}.summary{display:flex;gap:24px;margin:18px 0}.summary div{padding:10px;border:1px solid #ddd;flex:1}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd;vertical-align:top}th{background:#f2f4f7}@media print{body{padding:0}}</style></head><body><h1>UMBRA FINANCIAL BANKING</h1><b>Activity statement · '+year+'</b><div class="warning">DEMO ONLY — NOT A BANK STATEMENT. No real account or funds are represented.</div><div class="summary"><div><b>Money in</b><br>'+money(credits)+'</div><div><b>Money out</b><br>'+money(debits)+'</div><div><b>Net movement</b><br>'+money(credits-debits)+'</div></div><p>Generated '+safe(new Date().toLocaleString("en-GB"))+'. Combined synthetic activity across all demo accounts.</p><table><thead><tr><th>Date</th><th>Description</th><th>Direction</th><th>Amount</th><th>Reference</th></tr></thead><tbody>'+body+'</tbody></table><p style="margin-top:24px;color:#555">This file is generated from browser-local demo data. It is not evidence of a bank account, payment, balance or financial institution statement.</p><script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>');
- w.document.close();document.getElementById("statementMessage").textContent="Print view opened. Choose Save as PDF in your browser's print options.";
+ const period=statementPeriod(),rows=statementTransactions(),credits=rows.filter(t=>t.direction==="in").reduce((n,t)=>n+t.amount,0),debits=rows.filter(t=>t.direction!=="in").reduce((n,t)=>n+t.amount,0);
+ const ascii=s=>String(s??"").replace(/£/g,"GBP ").replace(/[–—]/g,"-").replace(/[·•]/g,"-").replace(/[^\x20-\x7E]/g,"?");
+ const esc=s=>ascii(s).replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)");
+ const lines=["UMBRA FINANCIAL BANKING","ACTIVITY STATEMENT - "+ascii(period.label),"DEMO ONLY - NOT A BANK STATEMENT OR EVIDENCE OF REAL FUNDS","Generated: "+new Date().toLocaleString("en-GB"),"","Money in: GBP "+credits.toFixed(2)+"    Money out: GBP "+debits.toFixed(2)+"    Net: GBP "+(credits-debits).toFixed(2),"","DATE                 TYPE       AMOUNT (GBP)   DESCRIPTION"];
+ rows.forEach(t=>{const date=ascii(t.date).slice(0,19).padEnd(19),type=(t.direction==="in"?"Money in":"Money out").padEnd(10),amount=Number(t.amount||0).toFixed(2).padStart(12),desc=ascii(t.title||t.reference||t.id).slice(0,38);lines.push(date+" "+type+" "+amount+"   "+desc);});
+ if(!rows.length)lines.push("No transactions recorded for this period.");
+ lines.push("","Combined synthetic activity across the three demo accounts.","This file is generated from browser-local demo data. It is not an official bank statement.");
+ const pages=[];for(let i=0;i<lines.length;i+=48)pages.push(lines.slice(i,i+48));
+ const objects=[];const add=o=>{objects.push(o);return objects.length;};
+ const catalogId=add(""),pagesId=add(""),fontId=add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"),pageIds=[];
+ pages.forEach(pageLines=>{const content="BT\n/F1 9 Tf\n45 790 Td\n13 TL\n"+pageLines.map((line,i)=>(i?"T*\n":"")+"("+esc(line)+") Tj").join("\n")+"\nET";
+ const streamId=add("<< /Length "+content.length+" >>\nstream\n"+content+"\nendstream");
+ const pageId=add("<< /Type /Page /Parent "+pagesId+" 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 "+fontId+" 0 R >> >> /Contents "+streamId+" 0 R >>");pageIds.push(pageId);});
+ objects[catalogId-1]="<< /Type /Catalog /Pages "+pagesId+" 0 R >>";
+ objects[pagesId-1]="<< /Type /Pages /Kids ["+pageIds.map(id=>id+" 0 R").join(" ")+"] /Count "+pageIds.length+" >>";
+ let pdf="%PDF-1.4\n",offsets=[0];objects.forEach((obj,i)=>{offsets.push(pdf.length);pdf+=(i+1)+" 0 obj\n"+obj+"\nendobj\n";});
+ const xref=pdf.length;pdf+="xref\n0 "+(objects.length+1)+"\n0000000000 65535 f \n";for(let i=1;i<offsets.length;i++)pdf+=String(offsets[i]).padStart(10,"0")+" 00000 n \n";
+ pdf+="trailer\n<< /Size "+(objects.length+1)+" /Root "+catalogId+" 0 R >>\nstartxref\n"+xref+"\n%%EOF";
+ const blob=new Blob([pdf],{type:"application/pdf"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="umbra-demo-"+period.slug+".pdf";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ document.getElementById("statementMessage").textContent="PDF statement downloaded. Demo records only - not an official bank statement.";
 }
 function render(){document.getElementById("totalBalance").textContent=money(total());document.getElementById("cardStatus").textContent=state.cardFrozen?"Frozen — demo only":"Not active — demo only";document.getElementById("freezeCard").textContent=state.cardFrozen?"Unfreeze demo card":"Freeze demo card";renderAccounts("homeAccounts");renderAccounts("allAccounts");document.getElementById("recentTx").innerHTML=state.transactions.length?state.transactions.slice(0,4).map(txHtml).join(""):'<div class="empty">No activity yet. Try a demo transfer.</div>';renderActivity();renderExtras();renderCardTracking();renderStatements();document.getElementById("ledgerRows").innerHTML=state.journal.length?state.journal.slice().reverse().map(j=>'<div class="ledger-row">'+safe(j.date)+' · '+safe(j.txid)+'<br>'+safe(j.account)+' · '+safe(j.side)+' · '+money(j.amount)+'</div>').join(""):'<div class="empty">No journal entries yet.</div>';populateSelects();renderReceive()}
 function populateSelects(){const from=document.getElementById("from"),oldFrom=from.value;from.innerHTML=state.accounts.map(a=>'<option value="'+a.id+'">'+a.name+' — '+money(a.balance)+'</option>').join("");from.value=state.accounts.some(a=>a.id===oldFrom)?oldFrom:"current"}
@@ -447,8 +453,7 @@ document.getElementById("freezeCard").addEventListener("click",()=>{state.cardFr
 document.getElementById("activitySearch").addEventListener("input",renderActivity);
 document.getElementById("statementYear").addEventListener("change",renderStatements);
 document.getElementById("statementMonth").addEventListener("change",renderStatements);
-document.getElementById("downloadStatementCsv").addEventListener("click",downloadStatement);
-document.getElementById("printStatement").addEventListener("click",printStatement);
+document.getElementById("downloadStatementPdf").addEventListener("click",downloadStatement);
 document.getElementById("faqSearch").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll("#faqList details").forEach(d=>d.hidden=!d.textContent.toLowerCase().includes(q))});document.getElementById("exportCsv").addEventListener("click",()=>{const rows=[["Transaction ID","Date","Title","Direction","Amount GBP","Reference"],...state.transactions.map(t=>[t.id,t.date,t.title,t.direction,t.amount,t.reference||""])];const csv=rows.map(row=>row.map(v=>String(v).replace(/"/g,'""')).map(v=>'"'+v+'"').join(",")).join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="umbra-demo-statement.csv";a.click();URL.revokeObjectURL(url);});
 
 document.getElementById("friendForm").addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("friendName").value.trim(),reference=document.getElementById("friendReference").value.trim();if(!name)return;state.friends.unshift({id:"FR-"+Date.now(),name,reference});save();renderExtras();e.target.reset();document.getElementById("friendMessage").textContent="Shortcut saved in this browser. No payment was sent.";});
