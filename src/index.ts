@@ -103,12 +103,23 @@ async function fetchPublicApisCatalogue(): Promise<string> {
 function parsePublicApisCatalogue(markdown: string) {
  const rows: Array<{category:string;name:string;url:string;description:string;auth:string;https:string;cors:string}> = [];
  let category = "Uncategorised";
+ let inCatalogueIndex = false;
  let inApiTable = false;
  for (const rawLine of markdown.split(/\r?\n/)) {
   const heading = rawLine.match(/^#{2,4}\s+(.+?)\s*#*$/);
-  if (heading) { category = heading[1].trim(); inApiTable = false; continue; }
-  if (!rawLine.trim().startsWith("|")) { if (!rawLine.trim()) inApiTable = false; continue; }
-  const cells = rawLine.split("|").slice(1,-1).map(cell=>cell.trim());
+  if (heading) {
+   category = heading[1].trim();
+   if (category.toLowerCase() === "index") { inCatalogueIndex = true; inApiTable = false; continue; }
+   if (inCatalogueIndex) inApiTable = false;
+   continue;
+  }
+  if (!inCatalogueIndex || !rawLine.includes("|")) {
+   if (!rawLine.trim() && inApiTable) inApiTable = false;
+   continue;
+  }
+  const cells = rawLine.split("|").map(cell=>cell.trim());
+  if (cells[0] === "") cells.shift();
+  if (cells[cells.length-1] === "") cells.pop();
   if (cells.length < 2) continue;
   const header = cells.map(cell=>cell.replace(/[*_]/g,"").toLowerCase());
   if (header[0] === "api" && header[1] === "description") { inApiTable = true; continue; }
@@ -116,7 +127,7 @@ function parsePublicApisCatalogue(markdown: string) {
   if (!inApiTable) continue;
   const match = cells[0].match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)/i);
   if (!match) continue;
-  const clean = (value:string) => value.replace(/<[^>]*>/g,"").replace(/\[(.*?)\]\((.*?)\)/g,"$1").replace(/[*_]/g,"").trim();
+  const clean = (value:string) => value.replace(/<[^>]*>/g,"").replace(/\[(.*?)\]\((.*?)\)/g,"$1").replace(/[*_]/g,"").replace(/^\`|\`$/g,"").trim();
   rows.push({category,name:clean(match[1]),url:match[2],description:clean(cells[1]),auth:clean(cells[2]||""),https:clean(cells[3]||""),cors:clean(cells[4]||"")});
  }
  return rows;
