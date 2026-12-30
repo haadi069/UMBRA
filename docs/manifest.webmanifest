@@ -1,6 +1,6 @@
 {
-  "name": "UMBRA Money Demo",
-  "short_name": "UMBRA Money",
+  "name": "UMBRA FINANCIAL BANKING",
+  "short_name": "UMBRA FINANCIAL BANKING",
   "description": "Synthetic-data banking interface demonstration. No real money or banking services.",
   "start_url": "./",
   "scope": "./",
