@@ -62,8 +62,6 @@ async function cardWebhook(request:Request,env:Env):Promise<Response>{
  if(!await validWebhookSignature(env.CARD_WEBHOOK_SECRET,provider,timestamp,raw,signature))return new Response("Invalid signature",{status:401});
  let event:any;try{event=JSON.parse(raw)}catch{return new Response("Invalid JSON",{status:400});}
  if(!validCardEvent(event))return Response.json({error:"Invalid canonical card event."},{status:400});
- const provider=(request.headers.get("x-umbra-provider")||"").toLowerCase();
- if(!/^[a-z0-9-]{2,40}$/.test(provider))return new Response("Invalid provider identifier",{status:400});
  const key=merchantKey(event),occurredAt=new Date(event.occurredAt).toISOString();
  let candidate:any=null;
  if(event.status==="posted"){
