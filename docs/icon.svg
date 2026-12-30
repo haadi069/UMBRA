@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#090d18"/><rect x="28" y="28" width="456" height="456" rx="88" fill="none" stroke="#d9b76e" stroke-width="8"/><path d="M340 124H213c-55 0-89 36-89 91v82c0 55 34 91 89 91h127v-58H218c-23 0-36-14-36-38v-80c0-24 13-38 36-38h122z" fill="#d9b76e"/><path d="M248 197h114v56H248z" fill="#d9b76e"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <radialGradient id="bg" cx="78%" cy="12%" r="90%"><stop offset="0" stop-color="#1d3455"/><stop offset=".62" stop-color="#101925"/><stop offset="1" stop-color="#080b12"/></radialGradient>
+ <linearGradient id="u" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#55d6e8"/><stop offset=".55" stop-color="#4b8dff"/><stop offset="1" stop-color="#c7cdd8"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<rect x="24" y="24" width="464" height="464" rx="94" fill="none" stroke="#526781" stroke-width="3"/>
+<g filter="url(#glow)" fill="none" stroke="url(#u)" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M158 126v159c0 66 39 104 98 104s98-38 98-104V126" stroke-width="28"/>
+ <ellipse cx="256" cy="256" rx="178" ry="82" stroke-width="5" opacity=".72" transform="rotate(-28 256 256)"/>
+</g>
+<circle cx="393" cy="166" r="10" fill="#55d6e8"/>
+</svg>
