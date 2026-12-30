@@ -28,7 +28,7 @@ function validCardEvent(x:any):x is CanonicalCardEvent {
  return !!x&&typeof x==="object"&&typeof x.providerEventId==="string"&&x.providerEventId.length>0&&x.providerEventId.length<=200&&
  typeof x.transactionId==="string"&&x.transactionId.length>0&&x.transactionId.length<=200&&
  typeof x.accountId==="string"&&x.accountId.length>0&&x.accountId.length<=200&&
- typeof x.cardToken==="string"&&x.cardToken.length>0&&x.cardToken.length<=200&&!/^\d{12,19}$/.test(x.cardToken)&&
+ typeof x.cardToken==="string"&&x.cardToken.length>0&&x.cardToken.length<=200&&!(x.cardToken.replace(/[^0-9]/g,"").length>=12&&x.cardToken.replace(/[^0-9]/g,"").length<=19&&/^[0-9\s-]+$/.test(x.cardToken))&&
  typeof x.merchantName==="string"&&x.merchantName.trim().length>0&&x.merchantName.length<=120&&
  (x.merchantId===undefined||(typeof x.merchantId==="string"&&x.merchantId.length<=200))&&Number.isSafeInteger(x.amountMinor)&&x.amountMinor>0&&
  typeof x.currency==="string"&&/^[A-Z]{3}$/.test(x.currency)&&statuses.includes(x.status)&&
