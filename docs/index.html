@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090d18"><meta name="description" content="UMBRA Money interactive demo. Synthetic test balances only."><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>UMBRA Money — Demo</title>
+<meta name="theme-color" content="#090d18"><meta name="description" content="UMBRA FINANCIAL BANKING interactive demo. Synthetic test balances only."><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>UMBRA FINANCIAL BANKING — Demo</title>
 <style>
 :root{color-scheme:dark;--bg:#090d18;--panel:#111827;--panel2:#172235;--line:#273449;--muted:#93a2b8;--text:#f4f7fb;--gold:#d9b76e;--green:#49d6a0;--red:#ff7b82}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#25324a 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -16,7 +16,7 @@ button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:a
 <div class="shell">
 <header class="top"><div class="brand"><div class="mark">U</div>UMBRA <span style="color:var(--gold)">MONEY</span></div><div class="profile" aria-label="Demo user">D</div></header>
 <div class="demo">⚠ DEMONSTRATION ONLY · TEST MONEY · NO REAL VALUE</div>
-<main><h1 class="visually-hidden">UMBRA Money demonstration app</h1>
+<main><h1 class="visually-hidden">UMBRA FINANCIAL BANKING demonstration app</h1>
 <section id="home" class="view active">
 <div class="hero">
 <div class="panel">
@@ -82,7 +82,7 @@ function renderAccounts(target){document.getElementById(target).innerHTML=state.
 function txHtml(t){return '<div class="tx"><div class="tx-icon">'+(t.kind==="transfer"?"↗":"↻")+'</div><div class="tx-main"><b>'+safe(t.title)+'</b><small>'+safe(t.date)+' · '+safe(t.reference||"Demo transfer")+'</small></div><div class="amount '+(t.direction==="in"?"positive":"")+'">'+(t.direction==="in"?"+":"−")+money(t.amount)+'</div></div>'}
 function renderReceive(){
 const codes=["00000001","00000002","00000003"];
-document.getElementById("receiveAccounts").innerHTML=state.accounts.map((a,i)=>'<div class="account" style="display:block"><div class="account-top"><span>'+safe(a.name)+'</span><span>FICTIONAL TEST ACCOUNT</span></div><p class="notice">Account holder</p><b>UMBRA MONEY DEMO</b><p class="notice">Sort code</p><b>00-00-00</b><p class="notice">Account number</p><b>'+codes[i]+'</b><p class="notice">Not a real bank account. Do not use for payments.</p><button class="secondary copy-details" data-account="'+a.id+'" style="width:100%;margin-top:8px">Copy test details</button></div>').join("");
+document.getElementById("receiveAccounts").innerHTML=state.accounts.map((a,i)=>'<div class="account" style="display:block"><div class="account-top"><span>'+safe(a.name)+'</span><span>FICTIONAL TEST ACCOUNT</span></div><p class="notice">Account holder</p><b>UMBRA FINANCIAL BANKING DEMO</b><p class="notice">Sort code</p><b>00-00-00</b><p class="notice">Account number</p><b>'+codes[i]+'</b><p class="notice">Not a real bank account. Do not use for payments.</p><button class="secondary copy-details" data-account="'+a.id+'" style="width:100%;margin-top:8px">Copy test details</button></div>').join("");
 document.getElementById("receiveTo").innerHTML=state.accounts.map(a=>'<option value="'+a.id+'">'+safe(a.name)+'</option>').join("");
 document.getElementById("requestsList").innerHTML=state.paymentRequests.length?state.paymentRequests.map(r=>'<div class="ledger-row">'+safe(r.reference)+' · '+money(r.amount)+' · '+safe(r.date)+' · DEMO ONLY</div>').join(""):"No demo requests created.";
 }
@@ -162,7 +162,7 @@ save();renderReceive();document.getElementById("requestAmount").value="";documen
 });
 document.getElementById("receiveAccounts").addEventListener("click",async e=>{
 const btn=e.target.closest(".copy-details");if(!btn)return;
-const i=state.accounts.findIndex(x=>x.id===btn.dataset.account),text="UMBRA MONEY DEMO — TEST DETAILS ONLY\nAccount holder: UMBRA MONEY DEMO\nSort code: 00-00-00\nAccount number: "+["00000001","00000002","00000003"][i]+"\nNOT A REAL BANK ACCOUNT — DO NOT SEND MONEY";
+const i=state.accounts.findIndex(x=>x.id===btn.dataset.account),text="UMBRA FINANCIAL BANKING DEMO — TEST DETAILS ONLY\nAccount holder: UMBRA FINANCIAL BANKING DEMO\nSort code: 00-00-00\nAccount number: "+["00000001","00000002","00000003"][i]+"\nNOT A REAL BANK ACCOUNT — DO NOT SEND MONEY";
 try{await navigator.clipboard.writeText(text);btn.textContent="Copied test details"}catch(err){btn.textContent="Copy unavailable — select details manually"}
 });
 
