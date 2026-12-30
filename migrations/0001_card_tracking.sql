@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS card_webhook_events (
   provider_event_id TEXT NOT NULL,
   transaction_id TEXT NOT NULL,
   received_at TEXT NOT NULL,
+  receipt_key TEXT NOT NULL,
   PRIMARY KEY (provider, provider_event_id)
 );
 CREATE TABLE IF NOT EXISTS card_transactions (
