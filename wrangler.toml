@@ -4,3 +4,15 @@ compatibility_date = "2026-12-25"
 workers_dev = true
 
 # Add secrets with wrangler secret put; never store credentials here.
+
+# Card transaction storage is intentionally NOT provisioned or deployed.
+# Only add a D1 binding after separate founder approval and cost/security review:
+#
+# [[d1_databases]]
+# binding = "CARD_DB"
+# database_name = "umbra-card-events"
+# database_id = "<created-database-id>"
+#
+# Set the webhook secret out-of-band with:
+#   wrangler secret put CARD_WEBHOOK_SECRET
+# Never put a real secret in this file, GitHub, Notion or the browser.
