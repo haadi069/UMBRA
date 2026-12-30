@@ -56,7 +56,9 @@ async function cardWebhook(request:Request,env:Env):Promise<Response>{
  if(!env.CARD_DB||!env.CARD_WEBHOOK_SECRET)return Response.json({error:"Card webhook is not configured."},{status:503});
  const size=Number(request.headers.get("content-length")||0);if(size>65536)return new Response("Payload too large",{status:413});
  const raw=await request.text();if(raw.length>65536)return new Response("Payload too large",{status:413});
- const provider=(request.headers.get("x-umbra-provider")||"").toLowerCase();\n if(!/^[a-z0-9-]{2,40}$/.test(provider))return new Response("Invalid provider identifier",{status:400});\n const timestamp=request.headers.get("x-umbra-timestamp")||"",signature=request.headers.get("x-umbra-signature")||"";
+ const provider=(request.headers.get("x-umbra-provider")||"").toLowerCase();
+ if(!/^[a-z0-9-]{2,40}$/.test(provider))return new Response("Invalid provider identifier",{status:400});
+ const timestamp=request.headers.get("x-umbra-timestamp")||"",signature=request.headers.get("x-umbra-signature")||"";
  const seconds=Number(timestamp);
  if(!/^\d{10}$/.test(timestamp)||!Number.isFinite(seconds)||Math.abs(Date.now()/1000-seconds)>300)return new Response("Stale or invalid timestamp",{status:401});
  if(!await validWebhookSignature(env.CARD_WEBHOOK_SECRET,provider,timestamp,raw,signature))return new Response("Invalid signature",{status:401});
