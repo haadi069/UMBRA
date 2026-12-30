@@ -22,10 +22,10 @@ When a customer pays a merchant using an issued UMBRA card, UMBRA should receive
 ## Backend foundation prepared on the feature branch
 
 - `src/index.ts` now contains a provider-neutral `POST /webhooks/card` route.
-- Requests require HMAC-SHA256 over `timestamp.rawBody`, a signed timestamp within five minutes, and a canonical event schema.
+- Requests require HMAC-SHA256 over `provider.timestamp.rawBody`, a signed timestamp within five minutes, and a canonical event schema. The provider identifier is included in the signature input to prevent header substitution.
 - Event receipts are idempotent by provider + provider event ID.
 - Transaction records are upserted by provider + transaction ID and retain lifecycle state.
-- Repeated posted merchant activity can create/update a `likely` recurring candidate.
+- Repeated posted merchant activity can create/update a `likely` recurring candidate. Subscription candidates require matching currency and an amount within a 15% tolerance (or 100 minor units); utility/bill categories may vary in amount and are kept as bill candidates.
 - D1 schema is in `migrations/0001_card_tracking.sql`.
 - `CARD_DB` and `CARD_WEBHOOK_SECRET` are optional environment bindings; without both the route returns 503.
 - No D1 database, webhook secret, provider adapter, production account mapping or deployment has been configured.
