@@ -40,10 +40,17 @@ body.session-active .shell{display:block}
     <div><label for="customerName">Full name of account holder / authorised representative</label><input id="customerName" maxlength="80" placeholder="Use a fictional demo name" required></div>
     <div><label for="customerEmail">Email address</label><input id="customerEmail" type="email" autocomplete="off" placeholder="demo@example.com" required></div>
     <div><label for="customerCountry">Country of residence / establishment</label><select id="customerCountry"><option value="GB">United Kingdom</option><option value="other">Other country</option></select></div>
+    <div class="personal-fields"><label for="customerDob">Date of birth (demo field)</label><input id="customerDob" type="date"></div>
+    <div class="personal-fields"><label for="customerAddress">Residential address (demo field)</label><input id="customerAddress" maxlength="160" placeholder="Fictional address only"></div>
+    <div class="personal-fields"><label for="personalTaxId">Tax reference (optional; e.g. NI number where applicable)</label><input id="personalTaxId" maxlength="32" autocomplete="off" placeholder="Do not enter a real number in this demo"></div>
     <div class="business-fields"><label for="businessName">Registered business / trading name</label><input id="businessName" maxlength="100" placeholder="Fictional business name"></div>
+    <div class="business-fields"><label for="businessNumber">Company / business registration number (where applicable)</label><input id="businessNumber" maxlength="40" autocomplete="off" placeholder="Fictional registration number"></div>
+    <div class="business-fields"><label for="businessAddress">Registered business address</label><input id="businessAddress" maxlength="160" placeholder="Fictional business address"></div>
+    <div class="business-fields"><label for="businessTaxId">Business tax reference (e.g. UTR / VAT number where applicable)</label><input id="businessTaxId" maxlength="40" autocomplete="off" placeholder="Do not enter a real number in this demo"></div>
+    <div class="business-fields"><label for="beneficialOwners">Directors / beneficial owners (names and ownership details)</label><input id="beneficialOwners" maxlength="180" placeholder="Fictional names and ownership details"></div>
     <div class="business-fields"><label for="businessType">Legal structure</label><select id="businessType"><option value="sole-trader">Sole trader</option><option value="partnership">Partnership</option><option value="limited-company">Limited company</option><option value="other">Other legal entity</option></select></div>
     <button class="primary" type="submit">Create demo profile →</button>
-    <div class="auth-legal">No ID upload is requested in this prototype. A future regulated onboarding process may verify identity electronically first and request documents only where required. Do not enter real personal, business, tax or identity information here.</div>
+    <div class="auth-legal">No ID upload is requested in this prototype. A future regulated onboarding process should use reliable electronic verification where available and request documents only when needed. Tax references help with tax matching/reporting; they do not prove identity. Do not enter real personal, business, tax or identity information here.</div>
    </form>
    <div id="authMessage" class="notice" role="status"></div>
    <div class="auth-warning">DEMO ONLY · No real account is opened. No money can be deposited, received, transferred or withdrawn. No identity checks, tax filings or bank services are performed.</div>
@@ -235,7 +242,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-toggle-bil
 document.getElementById("taxCountry").addEventListener("change",renderTax);document.getElementById("taxYear").addEventListener("change",renderTax);
 
 
-/* Demo-only access flow. No credentials or identity/tax numbers are stored. */
+/* Demo-only access flow. No credentials, identity details or tax numbers are stored. */
 const demoProfileKey="umbraDemoProfileV1";
 function setAuthMode(mode){
  const gate=document.getElementById("authGate"),login=mode==="login";
@@ -249,7 +256,7 @@ function setAuthMode(mode){
 }
 document.getElementById("loginTab").addEventListener("click",()=>setAuthMode("login"));
 document.getElementById("registerTab").addEventListener("click",()=>setAuthMode("register"));
-document.getElementById("customerType").addEventListener("change",e=>document.getElementById("authGate").classList.toggle("business-mode",e.target.value==="business"));
+document.getElementById("customerType").addEventListener("change",e=>{const business=e.target.value==="business";document.getElementById("authGate").classList.toggle("business-mode",business);document.getElementById("authGate").classList.toggle("personal-mode",!business)});
 function enterDemo(profile){
  try{localStorage.setItem(demoProfileKey,JSON.stringify({name:profile.name||"Demo customer",type:profile.type||"personal",country:profile.country||"GB",businessName:profile.businessName||""}))}catch(e){}
  document.body.classList.add("session-active");
