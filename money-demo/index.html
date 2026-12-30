@@ -176,6 +176,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <button class="menu-item" data-go="bills" type="button"><span>▣</span><b>Bills</b><small>Recurring bill tracker</small></button>
 <button class="menu-item" data-go="subscriptions" type="button"><span>◷</span><b>Subscriptions</b><small>Recurring subscription tracker</small></button>
 <button class="menu-item" data-go="tax" type="button"><span>％</span><b>Tax centre</b><small>Tax records and classifications</small></button>
+<button class="menu-item" data-go="profile" type="button"><span>◉</span><b>Profile</b><small>Your details and document verification</small></button>
 <button class="menu-item" data-go="settings" type="button"><span>⚙</span><b>Settings</b><small>Profile, data and preferences</small></button>
 </div>
 </section>
@@ -224,6 +225,36 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 </section>
 <section id="cards" class="view"><div class="section-head"><h2>Cards</h2><span class="pill">Demo only</span></div><div class="panel side-card"><div class="eyebrow">UMBRA virtual card</div><div class="card-chip"></div><div class="card-number">•••• &nbsp;•••• &nbsp;•••• &nbsp;2048</div><div class="card-foot"><span>UMBRA DEMO USER</span><span>NOT ACTIVE</span></div></div><div class="panel" style="margin-top:14px"><div class="balance-row"><b>Card status</b><span id="cardStatus" class="pill">Not active — demo only</span></div><button class="secondary" id="freezeCard" type="button" style="width:100%;margin-top:14px;min-height:44px">Freeze demo card</button><p id="cardMessage" class="notice" role="status">This illustration is not an issued card and cannot make payments or withdrawals.</p></div><div class="panel" style="margin-top:14px"><div class="balance-row"><b>Automatic card transaction tracking</b><span class="pill" id="cardFeedStatus">Integration ready · Not connected</span></div><p class="sub">When UMBRA has an authorised card processor and secure transaction feed, posted card purchases can be recorded automatically. UMBRA will match merchants, recognise recurring patterns and add subscriptions or bills without manual entry.</p><div class="metric" id="cardDetectedCount">0</div><div class="eyebrow">Automatically recognised recurring payments</div><div id="cardTrackingList" style="margin-top:12px"></div><div class="tax-note" style="margin-top:14px">No card feed is connected in this demo. This screen does not read card activity, receive real transactions or move money. A secure server-side integration and provider approval are still required before launch.</div></div></section>
 <section id="settings" class="view"><div class="section-head"><h2>Settings</h2><span class="pill">Demo profile</span></div><div class="panel"><div class="settings-row"><b>Profile</b><span class="pill">UMBRA DEMO USER</span></div><div class="settings-row"><div><b>Data storage</b><div class="sub">Local browser only · No cloud sync</div></div></div><div class="settings-row"><div><b>Notifications</b><div class="sub">No real banking notifications are enabled</div></div></div><div class="settings-row"><div><b>Security</b><div class="sub">No login or real customer data</div></div></div><div class="notice">This is a public synthetic-data demonstration, not a financial service.</div><button class="secondary" data-go="activity" type="button" style="width:100%;margin-top:12px;min-height:44px">Open activity and reset controls</button></div></section>
+<section id="profile" class="view">
+<div class="section-head"><h2>Your profile</h2><span class="pill">Demo profile</span></div>
+<div class="panel">
+ <div class="settings-row"><div><b>Profile verification</b><div class="sub">Your overall identity-check status</div></div><span id="profileVerificationBadge" class="pill">Not verified</span></div>
+ <div class="notice" id="profileVerificationNote">Demo only · No identity-check provider or authorised reviewer is connected. This profile is not verified.</div>
+</div>
+<div class="panel" style="margin-top:14px">
+ <div class="section-head"><h3>Personal / business details</h3><span class="pill">Edit profile</span></div>
+ <form id="profileForm" class="formgrid">
+  <div class="field"><label for="profileName">Full name / contact name</label><input id="profileName" maxlength="100" required></div>
+  <div class="field"><label for="profileEmail">Email address</label><input id="profileEmail" type="email" maxlength="160"></div>
+  <div class="field"><label for="profileType">Profile type</label><select id="profileType"><option value="personal">Personal</option><option value="business">Business</option></select></div>
+  <div class="field"><label for="profileCountry">Country</label><input id="profileCountry" maxlength="80" placeholder="United Kingdom"></div>
+  <div class="field" id="profileBusinessWrap"><label for="profileBusinessName">Business name</label><input id="profileBusinessName" maxlength="120"></div>
+  <div class="field"><label for="profileDob">Date of birth (personal)</label><input id="profileDob" type="date"></div>
+  <div class="field full"><label for="profileAddress">Residential / registered address</label><textarea id="profileAddress" rows="2" maxlength="500"></textarea></div>
+  <div class="field full"><button class="primary" type="submit">Save profile changes</button><p class="sub" id="profileSaveMessage">Changes are stored in this browser only. Use fictional details in this public demo.</p></div>
+ </form>
+</div>
+<div class="panel" style="margin-top:14px">
+ <div class="section-head"><h3>Identity documents</h3><span class="pill">Document centre</span></div>
+ <p class="sub">Choose a sample file to preview the document-upload journey. The file itself is not sent or stored; only its filename and demo status are saved in this browser. Do not select real identity documents.</p>
+ <form id="documentForm" class="formgrid">
+  <div class="field"><label for="documentType">Document type</label><select id="documentType" required><option value="Passport">Passport</option><option value="National identity card">National identity card</option><option value="Driving licence">Driving licence</option><option value="Proof of address">Proof of address</option><option value="Business registration">Business registration</option><option value="Other supporting document">Other supporting document</option></select></div>
+  <div class="field"><label for="documentFile">Choose document file</label><input id="documentFile" type="file" accept=".pdf,.jpg,.jpeg,.png" required></div>
+  <div class="field full"><button class="primary" type="submit">Add document to demo profile</button><p class="sub" id="documentMessage">Demo upload only · no file leaves your device.</p></div>
+ </form>
+ <div id="profileDocuments" style="margin-top:14px"><div class="empty">No documents added yet.</div></div>
+</div>
+</section>
 <section id="ledger" class="view">
 <div class="section-head"><h2>Ledger journal</h2><span class="pill">Read-only view</span></div><div class="panel"><p class="sub">Each completed demo transfer creates two balanced journal lines with a shared transaction ID.</p><div id="ledgerRows"></div></div>
 </section>
@@ -285,7 +316,7 @@ function renderTax(){const country=document.getElementById("taxCountry").value,i
 function renderExtras(){const f=document.getElementById("friendsList"),b=document.getElementById("billsList"),sub=document.getElementById("subscriptionsList");document.getElementById("billAccount").innerHTML=state.accounts.map(x=>'<option value="'+x.id+'">'+safe(x.name)+' — '+money(x.balance)+'</option>').join("");document.getElementById("purchaseAccount").innerHTML=state.accounts.map(x=>'<option value="'+x.id+'">'+safe(x.name)+' — '+money(x.balance)+'</option>').join("");document.getElementById("subscriptionAccount").innerHTML=state.accounts.map(x=>'<option value="'+x.id+'">'+safe(x.name)+' — '+money(x.balance)+'</option>').join("");f.innerHTML=state.friends.length?state.friends.map((x,i)=>'<div class="list-item"><div><b>'+safe(x.name)+'</b><small>'+safe(x.reference||"No reference saved")+' · Shortcut only</small></div><div><button class="secondary" data-select-friend="'+i+'" type="button">Use</button> <button class="secondary" data-remove-friend="'+i+'" type="button">Remove</button></div></div>').join(""):'<div class="empty">No saved recipients yet.</div>';const recipient=document.getElementById("friendSendTo"),source=document.getElementById("friendSendFrom");recipient.innerHTML=state.friends.map((x,i)=>'<option value="'+i+'">'+safe(x.name)+'</option>').join("")||'<option value="">Save a recipient first</option>';source.innerHTML=state.accounts.map(x=>'<option value="'+x.id+'">'+safe(x.name)+' — '+money(x.balance)+'</option>').join("");b.innerHTML=state.bills.length?state.bills.map((x,i)=>'<div class="list-item"><div><b>'+safe(x.name)+'</b><small>'+money(x.amount)+' / '+x.frequency+' · Next payment '+safe(x.nextPayment)+' · '+(x.lastStatus==="failed"?"Last attempt failed":x.lastStatus==="paid"?"Last payment simulated":"Not yet paid")+(x.stopped?" · STOPPED":x.active===false?" · PAUSED":" · ACTIVE")+'</small></div><div>'+(x.stopped?'<button class="secondary" data-remove-bill="'+i+'" type="button">Remove</button>':'<button class="secondary" data-toggle-bill="'+i+'" type="button">'+(x.active===false?"Resume":"Pause")+'</button> <button class="secondary" data-stop-bill="'+i+'" type="button">Stop</button>')+'</div></div>').join(""):'<div class="empty">No recurring bills saved yet.</div>';sub.innerHTML=state.subscriptions.length?state.subscriptions.map((x,i)=>'<div class="list-item"><div><b>'+safe(x.name)+'</b><small>'+money(x.amount)+' / '+x.frequency+' · '+money(monthlyCost(x))+' monthly equivalent · Next payment '+safe(x.nextPayment)+' · '+(x.lastStatus==="failed"?"Last attempt failed":x.lastStatus==="paid"?"Last payment simulated":"Awaiting first payment")+(x.stopped?" · STOPPED":x.active===false?" · PAUSED":" · ACTIVE")+(x.source==="purchase"?" · Added from purchase":"")+'</small></div><div>'+(x.stopped?'<button class="secondary" data-remove-sub="'+i+'" type="button">Remove</button>':'<button class="secondary" data-toggle-sub="'+i+'" type="button">'+(x.active===false?"Resume":"Pause")+'</button> <button class="secondary" data-stop-sub="'+i+'" type="button">Stop</button>')+'</div></div>').join(""):'<div class="empty">No subscriptions added yet.</div>';document.getElementById("subscriptionTotal").textContent=money(state.subscriptions.reduce((n,x)=>n+monthlyCost(x),0));renderTax()}
 function render(){document.getElementById("totalBalance").textContent=money(total());document.getElementById("cardStatus").textContent=state.cardFrozen?"Frozen — demo only":"Not active — demo only";document.getElementById("freezeCard").textContent=state.cardFrozen?"Unfreeze demo card":"Freeze demo card";renderAccounts("homeAccounts");renderAccounts("allAccounts");document.getElementById("recentTx").innerHTML=state.transactions.length?state.transactions.slice(0,4).map(txHtml).join(""):'<div class="empty">No activity yet. Try a demo transfer.</div>';renderActivity();renderExtras();renderCardTracking();document.getElementById("ledgerRows").innerHTML=state.journal.length?state.journal.slice().reverse().map(j=>'<div class="ledger-row">'+safe(j.date)+' · '+safe(j.txid)+'<br>'+safe(j.account)+' · '+safe(j.side)+' · '+money(j.amount)+'</div>').join(""):'<div class="empty">No journal entries yet.</div>';populateSelects();renderReceive()}
 function populateSelects(){const from=document.getElementById("from"),oldFrom=from.value;from.innerHTML=state.accounts.map(a=>'<option value="'+a.id+'">'+a.name+' — '+money(a.balance)+'</option>').join("");from.value=state.accounts.some(a=>a.id===oldFrom)?oldFrom:"current"}
-function go(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));const navSection=id==="home"?"home":"menu";document.querySelectorAll(".bottom button").forEach(b=>{const active=b.dataset.go===navSection;b.classList.toggle("active",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});if(id==="transfer")populateSelects();window.scrollTo({top:0,behavior:"smooth"})}
+function go(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));const navSection=id==="home"?"home":"menu";document.querySelectorAll(".bottom button").forEach(b=>{const active=b.dataset.go===navSection;b.classList.toggle("active",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});if(id==="transfer")populateSelects();if(id==="profile")renderProfile();window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 let pendingTransfer=null;
 document.getElementById("sortCode").addEventListener("input",e=>{const digits=e.target.value.replace(/\\D/g,"").slice(0,6);e.target.value=digits.length>4?digits.slice(0,2)+"-"+digits.slice(2,4)+"-"+digits.slice(4):digits.length>2?digits.slice(0,2)+"-"+digits.slice(2):digits});
@@ -351,7 +382,40 @@ document.getElementById("taxCountry").addEventListener("change",renderTax);docum
 
 
 /* Demo-only access flow. No credentials, identity details or tax numbers are stored. */
+
 const demoProfileKey="umbraDemoProfileV1";
+const demoDocumentsKey="umbraDemoDocumentsV1";
+let profileDetails={name:"",email:"",type:"personal",country:"United Kingdom",businessName:"",dob:"",address:""};
+let profileDocuments=[];
+try{profileDetails={...profileDetails,...JSON.parse(localStorage.getItem(demoProfileKey)||"{}")};}catch(e){}
+try{profileDocuments=JSON.parse(localStorage.getItem(demoDocumentsKey)||"[]");if(!Array.isArray(profileDocuments))profileDocuments=[];}catch(e){profileDocuments=[];}
+function saveProfileDetails(){try{localStorage.setItem(demoProfileKey,JSON.stringify(profileDetails));return true}catch(e){return false}}
+function renderProfile(){
+ const fields={profileName:profileDetails.name,profileEmail:profileDetails.email,profileType:profileDetails.type,profileCountry:profileDetails.country,profileBusinessName:profileDetails.businessName,profileDob:profileDetails.dob,profileAddress:profileDetails.address};
+ Object.entries(fields).forEach(([id,value])=>{const el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=value||""});
+ document.getElementById("profileBusinessWrap").classList.toggle("hidden",profileDetails.type!=="business");
+ const badge=document.getElementById("profileVerificationBadge");badge.textContent="Not verified";badge.className="pill";
+ document.getElementById("profileVerificationNote").textContent="Demo only · No identity-check provider or authorised reviewer is connected. Your profile and documents have not been verified.";
+ document.getElementById("profileDocuments").innerHTML=profileDocuments.length?profileDocuments.map((d,i)=>'<div class="settings-row"><div><b>'+safe(d.type)+'</b><div class="sub">'+safe(d.name)+' · Added '+safe(d.date)+'</div><div class="sub">Status: <strong>'+safe(d.status)+'</strong></div></div><span class="pill">Demo only</span></div>').join(""):'<div class="empty">No documents added yet.</div>';
+}
+document.getElementById("profileType").addEventListener("change",e=>{profileDetails.type=e.target.value;document.getElementById("profileBusinessWrap").classList.toggle("hidden",profileDetails.type!=="business")});
+document.getElementById("profileForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ profileDetails={name:document.getElementById("profileName").value.trim(),email:document.getElementById("profileEmail").value.trim(),type:document.getElementById("profileType").value,country:document.getElementById("profileCountry").value.trim(),businessName:document.getElementById("profileBusinessName").value.trim(),dob:document.getElementById("profileDob").value,address:document.getElementById("profileAddress").value.trim()};
+ const ok=saveProfileDetails();document.getElementById("profileSaveMessage").textContent=ok?"Profile changes saved in this browser only.":"Could not save changes in browser storage.";
+ renderProfile();
+});
+document.getElementById("documentForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const input=document.getElementById("documentFile"),file=input.files&&input.files[0];
+ if(!file)return;
+ if(file.size>10*1024*1024){document.getElementById("documentMessage").textContent="Choose a file smaller than 10 MB for this demo.";return;}
+ profileDocuments.unshift({id:"DOC-"+Date.now(),type:document.getElementById("documentType").value,name:file.name,date:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}),status:"Selected locally · Not submitted",size:file.size});
+ try{localStorage.setItem(demoDocumentsKey,JSON.stringify(profileDocuments));document.getElementById("documentMessage").textContent="Document added to this browser's demo list. No file was uploaded to UMBRA or sent for review.";}
+ catch(err){profileDocuments.shift();document.getElementById("documentMessage").textContent="Could not save document details in browser storage.";}
+ input.value="";renderProfile();
+});
+
 function setAuthMode(mode){
  const gate=document.getElementById("authGate"),login=mode==="login";
  document.getElementById("loginForm").classList.toggle("hidden",!login);
@@ -366,13 +430,15 @@ document.getElementById("loginTab").addEventListener("click",()=>setAuthMode("lo
 document.getElementById("registerTab").addEventListener("click",()=>setAuthMode("register"));
 document.getElementById("customerType").addEventListener("change",e=>{const business=e.target.value==="business";document.getElementById("authGate").classList.toggle("business-mode",business);document.getElementById("authGate").classList.toggle("personal-mode",!business)});
 function enterDemo(profile){
- try{localStorage.setItem(demoProfileKey,JSON.stringify({name:profile.name||"Demo customer",type:profile.type||"personal",country:profile.country||"GB",businessName:profile.businessName||""}))}catch(e){}
+ profileDetails={...profileDetails,...profile,name:profile.name||profileDetails.name||"Demo customer",type:profile.type||profileDetails.type||"personal",country:profile.country||profileDetails.country||"United Kingdom"};
+ saveProfileDetails();
  document.body.classList.add("session-active");
  const name=profile.name||"Demo customer",type=profile.type||"personal";
  document.getElementById("signOut").textContent=(name.trim().charAt(0)||"D").toUpperCase();
  document.getElementById("customerModeLabel").textContent=type==="business"?"BUSINESS DEMO":"PERSONAL DEMO";
  const cardName=document.querySelector(".card-foot span");
  if(cardName)cardName.textContent=safe((profile.businessName||name).toUpperCase().slice(0,22));
+ renderProfile();
 }
 document.getElementById("loginForm").addEventListener("submit",e=>{
  e.preventDefault();
@@ -385,7 +451,7 @@ document.getElementById("loginForm").addEventListener("submit",e=>{
 });
 document.getElementById("registerForm").addEventListener("submit",e=>{
  e.preventDefault();
- const profile={name:document.getElementById("customerName").value.trim(),type:document.getElementById("customerType").value,country:document.getElementById("customerCountry").value,businessName:document.getElementById("businessName").value.trim()};
+ const profile={name:document.getElementById("customerName").value.trim(),email:document.getElementById("customerEmail").value.trim(),type:document.getElementById("customerType").value,country:document.getElementById("customerCountry").value,businessName:document.getElementById("businessName").value.trim()};
  if(!profile.name||!document.getElementById("customerEmail").value.trim())return;
  if(profile.type==="business"&&!profile.businessName){document.getElementById("authMessage").textContent="Enter a fictional business name for this demo.";return}
  enterDemo(profile);
