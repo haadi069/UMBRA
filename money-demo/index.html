@@ -69,7 +69,7 @@ const money=n=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).
 const safe=(s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let state;
 try{state=JSON.parse(localStorage.getItem("umbraMoneyDemoV1"))||null}catch(e){state=null}
-if(!state||!Array.isArray(state.accounts)||!Array.isArray(state.transactions)||!Array.isArray(state.journal))state={accounts:initialAccounts.map(x=>({...x})),transactions:[],journal:[],paymentRequests:[]};
+if(!state||!Array.isArray(state.accounts)||state.accounts.length!==3||!state.accounts.every((a,i)=>a&&a.id===initialAccounts[i].id&&typeof a.name==="string"&&Number.isFinite(a.balance)&&a.balance>=0)||!Array.isArray(state.transactions)||!state.transactions.every(t=>t&&typeof t.id==="string"&&Number.isFinite(t.amount)&&t.amount>0&&typeof t.date==="string")||!Array.isArray(state.journal)||!state.journal.every(j=>j&&typeof j.txid==="string"&&Number.isFinite(j.amount)&&j.amount>0&&["DEBIT","CREDIT"].includes(j.side)))state={accounts:initialAccounts.map(x=>({...x})),transactions:[],journal:[],paymentRequests:[]};
 if(!Array.isArray(state.paymentRequests))state.paymentRequests=[];
 let storageAvailable=true;function save(){try{localStorage.setItem("umbraMoneyDemoV1",JSON.stringify(state));storageAvailable=true}catch(e){storageAvailable=false;const m=document.getElementById("requestMessage");if(m)m.textContent="Browser storage unavailable. Demo changes may be lost after reload.";}}
 function total(){return state.accounts.reduce((s,a)=>s+a.balance,0)}
