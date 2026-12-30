@@ -28,15 +28,15 @@ function validCardEvent(x:any):x is CanonicalCardEvent {
  return !!x&&typeof x==="object"&&typeof x.providerEventId==="string"&&x.providerEventId.length>0&&x.providerEventId.length<=200&&
  typeof x.transactionId==="string"&&x.transactionId.length>0&&x.transactionId.length<=200&&
  typeof x.accountId==="string"&&x.accountId.length>0&&x.accountId.length<=200&&
- typeof x.cardToken==="string"&&x.cardToken.length>0&&x.cardToken.length<=200&&!/^\\d{12,19}$/.test(x.cardToken)&&
+ typeof x.cardToken==="string"&&x.cardToken.length>0&&x.cardToken.length<=200&&!/^\d{12,19}$/.test(x.cardToken)&&
  typeof x.merchantName==="string"&&x.merchantName.trim().length>0&&x.merchantName.length<=120&&
  (x.merchantId===undefined||(typeof x.merchantId==="string"&&x.merchantId.length<=200))&&Number.isSafeInteger(x.amountMinor)&&x.amountMinor>0&&
  typeof x.currency==="string"&&/^[A-Z]{3}$/.test(x.currency)&&statuses.includes(x.status)&&
  typeof x.occurredAt==="string"&&Number.isFinite(Date.parse(x.occurredAt))&&
- (x.cardLast4===undefined||/^\\d{4}$/.test(x.cardLast4))&&
+ (x.cardLast4===undefined||/^\d{4}$/.test(x.cardLast4))&&
  (x.category===undefined||(typeof x.category==="string"&&x.category.length<=80));
 }
-function merchantKey(e:CanonicalCardEvent){return (e.merchantId?"id:"+e.merchantId:"name:"+e.merchantName.toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ")).slice(0,180);}
+function merchantKey(e:CanonicalCardEvent){return (e.merchantId?"id:"+e.merchantId:"name:"+e.merchantName.toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ")).slice(0,180);}
 function recurrenceFor(previous:string,current:string){
  const days=Math.round((Date.parse(current)-Date.parse(previous))/86400000);
  if(days>=6&&days<=8)return "weekly";
@@ -58,7 +58,7 @@ async function cardWebhook(request:Request,env:Env):Promise<Response>{
  const raw=await request.text();if(raw.length>65536)return new Response("Payload too large",{status:413});
  const timestamp=request.headers.get("x-umbra-timestamp")||"",signature=request.headers.get("x-umbra-signature")||"";
  const seconds=Number(timestamp);
- if(!/^\\d{10}$/.test(timestamp)||!Number.isFinite(seconds)||Math.abs(Date.now()/1000-seconds)>300)return new Response("Stale or invalid timestamp",{status:401});
+ if(!/^\d{10}$/.test(timestamp)||!Number.isFinite(seconds)||Math.abs(Date.now()/1000-seconds)>300)return new Response("Stale or invalid timestamp",{status:401});
  if(!await validWebhookSignature(env.CARD_WEBHOOK_SECRET,timestamp,raw,signature))return new Response("Invalid signature",{status:401});
  let event:any;try{event=JSON.parse(raw)}catch{return new Response("Invalid JSON",{status:400});}
  if(!validCardEvent(event))return Response.json({error:"Invalid canonical card event."},{status:400});
