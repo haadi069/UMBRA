@@ -19,6 +19,19 @@ When a customer pays a merchant using an issued UMBRA card, UMBRA should receive
 - Card-feed-recognised entries are tracking-only and are excluded from the demo's simulated recurring-payment debit engine.
 - The demo adapter listens for a browser custom event for local testing only. This is not a secure integration and does not receive actual card transactions.
 
+## Backend foundation prepared on the feature branch
+
+- `src/index.ts` now contains a provider-neutral `POST /webhooks/card` route.
+- Requests require HMAC-SHA256 over `timestamp.rawBody`, a signed timestamp within five minutes, and a canonical event schema.
+- Event receipts are idempotent by provider + provider event ID.
+- Transaction records are upserted by provider + transaction ID and retain lifecycle state.
+- Repeated posted merchant activity can create/update a `likely` recurring candidate.
+- D1 schema is in `migrations/0001_card_tracking.sql`.
+- `CARD_DB` and `CARD_WEBHOOK_SECRET` are optional environment bindings; without both the route returns 503.
+- No D1 database, webhook secret, provider adapter, production account mapping or deployment has been configured.
+
+The generic HMAC envelope is an internal adapter contract, not a claim that any card issuer uses this signature format. A provider-specific adapter must verify the issuer's actual webhook signature and translate its event format before forwarding a canonical event. The adapter must derive the internal account mapping from trusted provider programme data, not accept arbitrary client-supplied account IDs.
+
 ## Required production architecture
 
 1. Card issuer/processor sends transaction lifecycle events to a UMBRA-controlled HTTPS backend webhook.
