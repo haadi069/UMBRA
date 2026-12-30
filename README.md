@@ -54,3 +54,17 @@ Never commit `.dev.vars`, OAuth tokens, API keys or private data.
 - https://developers.openai.com/apps-sdk/
 - https://developers.cloudflare.com/agents/model-context-protocol/
 - https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt
+
+
+## Searchable public API catalogue
+
+The MCP server exposes `umbra_search_public_apis`, a read-only search tool for the community-maintained [public-apis/public-apis](https://github.com/public-apis/public-apis) catalogue. It fetches the upstream README at runtime, caches it for one hour where the Worker cache is available, and returns matching API names, descriptions, categories, provider links and listed authentication/HTTPS/CORS metadata.
+
+Example input:
+```json
+{ "query": "currency", "category": "Finance", "auth": "any", "limit": 10 }
+```
+
+The tool returns source and licence attribution, does not call third-party APIs, and never requests or stores API credentials. Catalogue entries are not endorsements or verified provider assessments. Check each provider's current availability, pricing, terms and data practices before use. Do not send real customer, banking, identity or payment data to catalogue providers without separate security, privacy and legal approval.
+
+See [Third-party notices](docs/THIRD_PARTY_NOTICES.md) for attribution and licence handling.
