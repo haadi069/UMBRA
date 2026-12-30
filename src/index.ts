@@ -28,13 +28,13 @@ function validCardEvent(x:any):x is CanonicalCardEvent {
  return !!x&&typeof x==="object"&&typeof x.providerEventId==="string"&&x.providerEventId.length>0&&x.providerEventId.length<=200&&
  typeof x.transactionId==="string"&&x.transactionId.length>0&&x.transactionId.length<=200&&
  typeof x.accountId==="string"&&x.accountId.length>0&&x.accountId.length<=200&&
- typeof x.cardToken==="string"&&x.cardToken.length>0&&x.cardToken.length<=200&&
+ typeof x.cardToken==="string"&&x.cardToken.length>0&&x.cardToken.length<=200&&!/^\\d{12,19}$/.test(x.cardToken)&&
  typeof x.merchantName==="string"&&x.merchantName.trim().length>0&&x.merchantName.length<=120&&
- (x.merchantId===undefined||typeof x.merchantId==="string")&&Number.isSafeInteger(x.amountMinor)&&x.amountMinor>0&&
+ (x.merchantId===undefined||(typeof x.merchantId==="string"&&x.merchantId.length<=200))&&Number.isSafeInteger(x.amountMinor)&&x.amountMinor>0&&
  typeof x.currency==="string"&&/^[A-Z]{3}$/.test(x.currency)&&statuses.includes(x.status)&&
  typeof x.occurredAt==="string"&&Number.isFinite(Date.parse(x.occurredAt))&&
  (x.cardLast4===undefined||/^\\d{4}$/.test(x.cardLast4))&&
- (x.category===undefined||typeof x.category==="string");
+ (x.category===undefined||(typeof x.category==="string"&&x.category.length<=80));
 }
 function merchantKey(e:CanonicalCardEvent){return (e.merchantId?"id:"+e.merchantId:"name:"+e.merchantName.toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ")).slice(0,180);}
 function recurrenceFor(previous:string,current:string){
@@ -64,15 +64,15 @@ async function cardWebhook(request:Request,env:Env):Promise<Response>{
  if(!validCardEvent(event))return Response.json({error:"Invalid canonical card event."},{status:400});
  const provider=(request.headers.get("x-umbra-provider")||"").toLowerCase();
  if(!/^[a-z0-9-]{2,40}$/.test(provider))return new Response("Invalid provider identifier",{status:400});
- const key=merchantKey(event);
+ const key=merchantKey(event),occurredAt=new Date(event.occurredAt).toISOString();
  let candidate:any=null;
  if(event.status==="posted"){
   const prior=await env.CARD_DB.prepare("SELECT occurred_at FROM card_transactions WHERE provider=? AND account_id=? AND merchant_key=? AND status='posted' AND transaction_id<>? ORDER BY occurred_at DESC LIMIT 1").bind(provider,event.accountId,key,event.transactionId).first<{occurred_at:string}>();
-  if(prior){const frequency=recurrenceFor(prior.occurred_at,event.occurredAt);if(frequency)candidate={frequency,next:nextExpected(event.occurredAt,frequency),kind:/bill|utilities|utility/i.test(event.category||"")?"bill":"subscription"};}
+  if(prior){const frequency=recurrenceFor(prior.occurred_at,occurredAt);if(frequency)candidate={frequency,next:nextExpected(occurredAt,frequency),kind:/bill|utilities|utility/i.test(event.category||"")?"bill":"subscription"};}
  }
  const statements=[
   env.CARD_DB.prepare("INSERT OR IGNORE INTO card_webhook_events(provider,provider_event_id,transaction_id,received_at) VALUES(?,?,?,?)").bind(provider,event.providerEventId,event.transactionId,new Date().toISOString()),
-  env.CARD_DB.prepare("INSERT INTO card_transactions(provider,transaction_id,account_id,card_token,merchant_name,merchant_id,merchant_key,amount_minor,currency,status,occurred_at,category,card_last4,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(provider,transaction_id) DO UPDATE SET account_id=excluded.account_id,card_token=excluded.card_token,merchant_name=excluded.merchant_name,merchant_id=excluded.merchant_id,merchant_key=excluded.merchant_key,amount_minor=excluded.amount_minor,currency=excluded.currency,status=excluded.status,occurred_at=excluded.occurred_at,category=excluded.category,card_last4=excluded.card_last4,updated_at=excluded.updated_at WHERE excluded.occurred_at>=card_transactions.occurred_at").bind(provider,event.transactionId,event.accountId,event.cardToken,event.merchantName,event.merchantId||null,key,event.amountMinor,event.currency,event.status,event.occurredAt,event.category||null,event.cardLast4||null,new Date().toISOString())
+  env.CARD_DB.prepare("INSERT INTO card_transactions(provider,transaction_id,account_id,card_token,merchant_name,merchant_id,merchant_key,amount_minor,currency,status,occurred_at,category,card_last4,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(provider,transaction_id) DO UPDATE SET account_id=excluded.account_id,card_token=excluded.card_token,merchant_name=excluded.merchant_name,merchant_id=excluded.merchant_id,merchant_key=excluded.merchant_key,amount_minor=excluded.amount_minor,currency=excluded.currency,status=excluded.status,occurred_at=excluded.occurred_at,category=excluded.category,card_last4=excluded.card_last4,updated_at=excluded.updated_at WHERE excluded.occurred_at>=card_transactions.occurred_at").bind(provider,event.transactionId,event.accountId,event.cardToken,event.merchantName,event.merchantId||null,key,event.amountMinor,event.currency,event.status,occurredAt,event.category||null,event.cardLast4||null,new Date().toISOString())
  ];
  if(candidate)statements.push(env.CARD_DB.prepare("INSERT INTO recurring_candidates(provider,account_id,merchant_key,merchant_name,kind,frequency,amount_minor,currency,next_expected_at,confidence,updated_at) VALUES(?,?,?,?,?,?,?,?,?,'likely',?) ON CONFLICT(provider,account_id,merchant_key) DO UPDATE SET merchant_name=excluded.merchant_name,kind=excluded.kind,frequency=excluded.frequency,amount_minor=excluded.amount_minor,currency=excluded.currency,next_expected_at=excluded.next_expected_at,confidence='likely',updated_at=excluded.updated_at").bind(provider,event.accountId,key,event.merchantName,candidate.kind,candidate.frequency,event.amountMinor,event.currency,candidate.next,new Date().toISOString()));
  const results=await env.CARD_DB.batch(statements);
