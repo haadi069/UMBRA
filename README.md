@@ -10,6 +10,17 @@ Prototype v0.1.0. Public source; not deployed or connected to private business d
 ## Current state
 This repository is a development starter, not an installable ChatGPT app. It has no Notion, Gmail, Square, Wix or CRM integration. No credentials are included. No deployment or external actions have been performed.
 
+## Card transaction tracking — backend foundation
+
+A provider-neutral webhook foundation is prepared in `src/index.ts` on the feature branch:
+- `POST /webhooks/card` accepts a canonical card event only when signed with HMAC-SHA256.
+- A five-minute timestamp window rejects stale/replayed requests.
+- Canonical fields and transaction states are validated; duplicate provider event IDs are idempotent.
+- D1 schema is in `migrations/0001_card_tracking.sql` for event receipts, transaction lifecycle and likely recurring candidates.
+- The endpoint returns 503 until both `CARD_WEBHOOK_SECRET` and `CARD_DB` are configured.
+
+This is an integration scaffold, not a live card feed. No provider adapter, D1 database, secrets, customer login, or deployment has been configured. Provider-specific signature verification and account mapping must be implemented and independently reviewed before production. Never send real cardholder data to GitHub Pages or the demo.
+
 ## Required before production
 1. Validate dependencies and compile in a clean Node.js environment.
 2. Implement the authentication method supported by the target ChatGPT app connection; a static bearer token is only a local/staging guard and is not ChatGPT OAuth.
