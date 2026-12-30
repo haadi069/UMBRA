@@ -127,8 +127,8 @@ function parsePublicApisCatalogue(markdown: string) {
   if (!inApiTable) continue;
   const match = cells[0].match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)/i);
   if (!match) continue;
-  const clean = (value:string) => value.replace(/<[^>]*>/g,"").replace(/\[(.*?)\]\((.*?)\)/g,"$1").replace(/[*_]/g,"").replace(/^\`|\`$/g,"").trim();
-  rows.push({category,name:clean(match[1]),url:match[2],description:clean(cells[1]),auth:clean(cells[2]||""),https:clean(cells[3]||""),cors:clean(cells[4]||"")});
+  const clean = (value:string) => value.replace(/<[^>]*>/g,"").replace(/\[(.*?)\]\((.*?)\)/g,"$1").replace(/[*_]/g,"").replaceAll(String.fromCharCode(96),"").trim();
+  const authValue=clean(cells[2]||"");\n  rows.push({category,name:clean(match[1]),url:match[2],description:clean(cells[1]),auth:authValue.toLowerCase()==="no"?"none":authValue,https:clean(cells[3]||""),cors:clean(cells[4]||"")});
  }
  return rows;
 }
@@ -149,7 +149,7 @@ function createServer() {
    const all=parsePublicApisCatalogue(markdown);
    const q=(query||"").trim().toLowerCase();
    const c=(category||"").trim().toLowerCase();
-   const filtered=all.filter(item=>(!q||[item.name,item.description,item.category,item.auth].join(" ").toLowerCase().includes(q))&&(!c||item.category.toLowerCase().includes(c))&&(auth==="any"||item.auth.toLowerCase()===auth.toLowerCase()||(auth==="none"&&!item.auth)));
+   const filtered=all.filter(item=>(!q||[item.name,item.description,item.category,item.auth].join(" ").toLowerCase().includes(q))&&(!c||item.category.toLowerCase().includes(c))&&(auth==="any"||item.auth.toLowerCase()===auth.toLowerCase()));
    return result({
     source:"https://github.com/public-apis/public-apis",
     sourceReadme:"https://github.com/public-apis/public-apis/blob/master/README.md",
