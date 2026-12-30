@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d18"><title>UMBRA Money — Demo</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111827;--panel2:#172235;--line:#273449;--muted:#93a2b8;--text:#f4f7fb;--gold:#d9b76e;--green:#49d6a0;--red:#ff7b82}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#25324a 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}.shell{max-width:1100px;margin:auto;padding:20px 22px 100px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.18em}.mark{width:38px;height:38px;border:1px solid #9e854d;border-radius:12px;display:grid;place-items:center;color:var(--gold);font-size:20px}.profile{width:38px;height:38px;border-radius:50%;background:#26344a;display:grid;place-items:center;color:#d9e4f2;font-weight:700}
+.demo{border:1px solid #806a3f;background:#302718;color:#f3d99f;padding:10px 13px;border-radius:12px;font-size:12px;font-weight:700;letter-spacing:.07em;margin-bottom:18px}.hero{display:grid;grid-template-columns:1.3fr .7fr;gap:16px}.panel{background:linear-gradient(145deg,rgba(23,34,53,.96),rgba(15,23,38,.96));border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 12px 40px #0002}.eyebrow{color:var(--muted);font-size:12px;letter-spacing:.13em;text-transform:uppercase}.balance{font-size:clamp(36px,6vw,54px);font-weight:750;letter-spacing:-.045em;margin:8px 0 4px}.sub{color:var(--muted);font-size:13px}.balance-row{display:flex;align-items:center;justify-content:space-between}.pill{font-size:11px;border:1px solid #3d526b;border-radius:30px;padding:6px 10px;color:#c6d3e3}.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}.quick button{border:1px solid #34445c;background:#1b2a40;color:#fff;border-radius:13px;padding:12px 8px;font-weight:650}.quick button:first-child{background:var(--gold);color:#15191f;border-color:var(--gold)}.quick span{display:block;font-size:18px;margin-bottom:4px}
+.side-card{background:linear-gradient(135deg,#25344a,#111827 75%);position:relative;overflow:hidden;min-height:210px}.side-card:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #ffffff18;border-radius:50%;right:-65px;top:-75px;box-shadow:0 0 0 22px #ffffff08,0 0 0 44px #ffffff05}.card-chip{width:35px;height:27px;border:1px solid #c5b17c;border-radius:6px;margin:24px 0 30px;background:linear-gradient(135deg,#d9c18a55,#ffffff10)}.card-number{letter-spacing:.18em;font-size:14px}.card-foot{display:flex;justify-content:space-between;margin-top:18px;font-size:11px;color:#c4d0de;letter-spacing:.12em}.section-head{display:flex;align-items:center;justify-content:space-between;margin:28px 0 12px}.section-head h2{font-size:18px;margin:0}.link{background:none;border:0;color:var(--gold);font-weight:650}.accounts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.account{padding:17px;border-radius:17px;border:1px solid var(--line);background:#111a29}.account-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.account strong{display:block;font-size:23px;margin:12px 0 2px}.account small{color:var(--muted)}.transactions{overflow:hidden}.tx{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #263347}.tx:last-child{border:0}.tx-icon{width:40px;height:40px;border-radius:13px;background:#233249;display:grid;place-items:center;font-size:17px}.tx-main{flex:1;min-width:0}.tx-main b{display:block;font-size:14px}.tx-main small{color:var(--muted);font-size:12px}.amount{font-weight:700;white-space:nowrap}.positive{color:var(--green)}.negative{color:#f1f4f8}.empty{color:var(--muted);padding:22px 0;text-align:center}.bottom{position:fixed;bottom:0;left:0;right:0;background:#0c1320ed;backdrop-filter:blur(16px);border-top:1px solid #29364a;display:flex;justify-content:center;gap:min(10vw,90px);padding:12px 10px calc(12px + env(safe-area-inset-bottom));z-index:4}.bottom button{border:0;background:none;color:#93a2b8;font-size:11px;min-width:54px}.bottom button span{display:block;font-size:19px;margin-bottom:2px}.bottom button.active{color:var(--gold)}.view{display:none}.view.active{display:block}.formgrid{display:grid;gap:13px;max-width:520px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.field input{width:100%;background:#0b1422;color:white;border:1px solid #34445c;border-radius:12px;padding:13px;outline:none}.field input:focus{border-color:var(--gold)}.primary{background:var(--gold);color:#111722;border:0;border-radius:12px;padding:14px;font-weight:800}.secondary{background:#1c2b41;color:#fff;border:1px solid #3b4c64;border-radius:12px;padding:12px}.notice{font-size:12px;color:var(--muted);margin-top:12px}.success{color:var(--green)}.danger{color:var(--red)}.ledger-row{font:12px ui-monospace,monospace;color:#c1ccda;padding:10px 0;border-bottom:1px solid #263347;overflow-wrap:anywhere}.hidden{display:none!important}
+@media(max-width:720px){.shell{padding:16px 14px 100px}.hero{grid-template-columns:1fr}.side-card{min-height:185px}.accounts{grid-template-columns:1fr}.account{display:flex;align-items:center;justify-content:space-between}.account strong{margin:0}.account small{display:none}.section-head{margin-top:23px}.panel{padding:19px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="top"><div class="brand"><div class="mark">U</div>UMBRA <span style="color:var(--gold)">MONEY</span></div><div class="profile">K</div></header>
+<div class="demo">⚠ DEMONSTRATION ONLY · TEST MONEY · NO REAL VALUE</div>
+<main>
+<section id="home" class="view active">
+<div class="hero">
+<div class="panel">
+<div class="balance-row"><div class="eyebrow">Total demo balance</div><span class="pill">● Demo account</span></div>
+<div class="balance" id="totalBalance">£0.00</div><div class="sub">Across your UMBRA demo accounts</div>
+<div class="quick"><button data-go="transfer"><span>↗</span>Send</button><button data-go="accounts"><span>▤</span>Accounts</button><button data-go="activity"><span>↻</span>Activity</button></div>
+</div>
+<div class="panel side-card"><div class="eyebrow">UMBRA virtual card</div><div class="card-chip"></div><div class="card-number">•••• &nbsp;•••• &nbsp;•••• &nbsp;2048</div><div class="card-foot"><span>KHIZER · DEMO</span><span>NOT ACTIVE</span></div></div>
+</div>
+<div class="section-head"><h2>Your accounts</h2><button class="link" data-go="accounts">See all</button></div>
+<div class="accounts" id="homeAccounts"></div>
+<div class="section-head"><h2>Recent activity</h2><button class="link" data-go="activity">View all</button></div>
+<div class="panel transactions" id="recentTx"></div>
+</section>
+<section id="accounts" class="view">
+<div class="section-head"><h2>Accounts</h2><span class="pill">3 demo pots</span></div><div class="accounts" id="allAccounts"></div>
+<div class="panel" style="margin-top:16px"><b>How demo balances work</b><p class="sub">These balances are fictional and stored only in this browser. Transfers move demo value between your own test accounts. They do not connect to a bank or payment network.</p></div>
+</section>
+<section id="transfer" class="view">
+<div class="section-head"><h2>Send money</h2><span class="pill">Internal demo transfer</span></div>
+<div class="panel"><form id="transferForm" class="formgrid">
+<div class="field"><label for="from">From account</label><select id="from" class="fieldInput" style="width:100%;padding:13px;border-radius:12px;background:#0b1422;color:white;border:1px solid #34445c"></select></div>
+<div class="field"><label for="to">To account</label><select id="to" style="width:100%;padding:13px;border-radius:12px;background:#0b1422;color:white;border:1px solid #34445c"></select></div>
+<div class="field"><label for="amount">Amount (GBP demo value)</label><input id="amount" type="number" inputmode="decimal" min="0.01" max="100000" step="0.01" placeholder="0.00" required></div>
+<div class="field"><label for="reference">Reference (optional)</label><input id="reference" maxlength="40" placeholder="e.g. Savings"></div>
+<button class="primary" type="submit">Review demo transfer →</button>
+<div class="notice">No real payment is sent. You can only transfer between the three fictional accounts shown here.</div><div id="transferMessage" role="status"></div>
+</form></div>
+</section>
+<section id="activity" class="view">
+<div class="section-head"><h2>Activity</h2><button class="link" id="reset">Reset demo</button></div><div class="panel transactions" id="allTx"></div>
+</section>
+<section id="ledger" class="view">
+<div class="section-head"><h2>Ledger journal</h2><span class="pill">Read-only view</span></div><div class="panel"><p class="sub">Each completed demo transfer creates two balanced journal lines with a shared transaction ID.</p><div id="ledgerRows"></div></div>
+</section>
+</main>
+</div>
+<nav class="bottom"><button class="active" data-go="home"><span>⌂</span>Home</button><button data-go="accounts"><span>▤</span>Accounts</button><button data-go="transfer"><span>↗</span>Send</button><button data-go="activity"><span>↻</span>Activity</button><button data-go="ledger"><span>☷</span>Ledger</button></nav>
+<script>
+const initialAccounts=[{id:"current",name:"Current account",number:"•• 4821",balance:2450.75},{id:"savings",name:"Savings pot",number:"•• 1906",balance:5200.00},{id:"spaces",name:"Everyday pot",number:"•• 7732",balance:385.40}];
+const money=n=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(n);
+const safe=(s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let state;
+try{state=JSON.parse(localStorage.getItem("umbraMoneyDemoV1"))||null}catch(e){state=null}
+if(!state||!Array.isArray(state.accounts)||!Array.isArray(state.transactions)||!Array.isArray(state.journal))state={accounts:initialAccounts.map(x=>({...x})),transactions:[],journal:[]};
+function save(){localStorage.setItem("umbraMoneyDemoV1",JSON.stringify(state))}
+function total(){return state.accounts.reduce((s,a)=>s+a.balance,0)}
+function renderAccounts(target){document.getElementById(target).innerHTML=state.accounts.map((a,i)=>'<div class="account"><div><div class="account-top"><span>'+["PRIMARY","SAVINGS","SPENDING"][i]+'</span><span>'+a.number+'</span></div><strong>'+money(a.balance)+'</strong><small>'+a.name+'</small></div></div>').join("")}
+function txHtml(t){return '<div class="tx"><div class="tx-icon">'+(t.kind==="transfer"?"↗":"↻")+'</div><div class="tx-main"><b>'+safe(t.title)+'</b><small>'+safe(t.date)+' · '+safe(t.reference||"Demo transfer")+'</small></div><div class="amount '+(t.direction==="in"?"positive":"")+'">'+(t.direction==="in"?"+":"−")+money(t.amount)+'</div></div>'}
+function render(){document.getElementById("totalBalance").textContent=money(total());renderAccounts("homeAccounts");renderAccounts("allAccounts");document.getElementById("recentTx").innerHTML=state.transactions.length?state.transactions.slice(0,4).map(txHtml).join(""):'<div class="empty">No activity yet. Try a demo transfer.</div>';document.getElementById("allTx").innerHTML=state.transactions.length?state.transactions.map(txHtml).join(""):'<div class="empty">Your demo activity will appear here.</div>';document.getElementById("ledgerRows").innerHTML=state.journal.length?state.journal.slice().reverse().map(j=>'<div class="ledger-row">'+safe(j.date)+' · '+safe(j.txid)+'<br>'+safe(j.account)+' · '+safe(j.side)+' · '+money(j.amount)+'</div>').join(""):'<div class="empty">No journal entries yet.</div>';populateSelects()}
+function populateSelects(){const from=document.getElementById("from"),to=document.getElementById("to");const oldFrom=from.value,oldTo=to.value;from.innerHTML=state.accounts.map(a=>'<option value="'+a.id+'">'+a.name+' — '+money(a.balance)+'</option>').join("");to.innerHTML=state.accounts.map(a=>'<option value="'+a.id+'">'+a.name+'</option>').join("");from.value=state.accounts.some(a=>a.id===oldFrom)?oldFrom:"current";to.value=state.accounts.some(a=>a.id===oldTo)?oldTo:"savings";if(from.value===to.value)to.value=state.accounts.find(a=>a.id!==from.value).id}
+function go(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));document.querySelectorAll(".bottom button").forEach(b=>b.classList.toggle("active",b.dataset.go===id));if(id==="transfer")populateSelects();window.scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+document.getElementById("from").addEventListener("change",()=>{if(document.getElementById("from").value===document.getElementById("to").value)document.getElementById("to").value=state.accounts.find(a=>a.id!==document.getElementById("from").value).id});
+document.getElementById("transferForm").addEventListener("submit",e=>{e.preventDefault();const fromId=document.getElementById("from").value,toId=document.getElementById("to").value,amount=Math.round(Number(document.getElementById("amount").value)*100)/100,ref=document.getElementById("reference").value.trim();const msg=document.getElementById("transferMessage");const from=state.accounts.find(a=>a.id===fromId),to=state.accounts.find(a=>a.id===toId);if(!from||!to||fromId===toId){msg.className="danger";msg.textContent="Choose two different accounts.";return}if(!Number.isFinite(amount)||amount<=0){msg.className="danger";msg.textContent="Enter a valid amount greater than zero.";return}if(amount>from.balance){msg.className="danger";msg.textContent="Insufficient demo balance in the selected account.";return}if(amount>100000){msg.className="danger";msg.textContent="The demo transfer limit is £100,000.";return}
+const txid="UMB-"+Date.now().toString(36).toUpperCase()+"-"+Math.random().toString(36).slice(2,6).toUpperCase(),date=new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});from.balance=Math.round((from.balance-amount)*100)/100;to.balance=Math.round((to.balance+amount)*100)/100;state.transactions.unshift({id:txid,kind:"transfer",title:"To "+to.name,direction:"out",amount,date,reference:ref||"Demo transfer"},{id:txid+"-IN",kind:"transfer",title:"From "+from.name,direction:"in",amount,date,reference:ref||"Demo transfer"});state.journal.push({txid,date,account:from.name,side:"DEBIT",amount},{txid,date,account:to.name,side:"CREDIT",amount});save();render();msg.className="success";msg.textContent="✓ Demo transfer completed. "+money(amount)+" moved from "+from.name+" to "+to.name+".";document.getElementById("amount").value="";document.getElementById("reference").value=""});
+document.getElementById("reset").addEventListener("click",()=>{if(!confirm("Reset all demo balances and delete demo activity on this browser?"))return;state={accounts:initialAccounts.map(x=>({...x})),transactions:[],journal:[]};save();render()});
+render();
+</script>
+</body></html>
