@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090d18"><meta name="description" content="UMBRA FINANCIAL BANKING interactive demo. Synthetic test balances only."><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>UMBRA FINANCIAL BANKING — Demo</title>
+<meta name="theme-color" content="#061411"><meta name="description" content="UMBRA FINANCIAL BANKING interactive demo. Synthetic test balances only."><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>UMBRA FINANCIAL BANKING — Demo</title>
 <style>
 :root{color-scheme:dark;--bg:#090d18;--panel:#111827;--panel2:#172235;--line:#273449;--muted:#93a2b8;--text:#f4f7fb;--gold:#d9b76e;--green:#49d6a0;--red:#ff7b82}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#25324a 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -18,6 +18,65 @@ body:not(.session-active) .shell{display:none}
 body.session-active .auth-gate{display:none}
 body.session-active .shell{display:block}
 @media(max-width:480px){.auth-card{padding:20px}.auth-card h1{font-size:24px}}
+
+/* UMBRA FINANCIAL BANKING — Emerald Elite 2027 visual system */
+:root{
+ color-scheme:dark;
+ --bg:#061411;--panel:#0d211c;--panel2:#102a23;--line:#1d493b;
+ --muted:#a3b8ae;--text:#f2f8f4;--gold:#d7bd83;--green:#35d69a;--red:#ff858c;
+ --emerald:#16a875;--emerald-bright:#43e0a6;--surface:#0a1b16;
+ --shadow:0 18px 54px rgba(0,0,0,.32);
+}
+html{background:var(--bg);scroll-behavior:smooth}
+body{
+ background:radial-gradient(ellipse at 82% -12%,rgba(21,139,99,.28),transparent 38%),
+ radial-gradient(ellipse at 0% 48%,rgba(8,65,48,.22),transparent 42%),var(--bg);
+ color:var(--text);letter-spacing:.005em
+}
+::selection{background:rgba(53,214,154,.28);color:#fff}
+.mark{border-color:rgba(215,189,131,.72);border-radius:13px;color:var(--gold);background:linear-gradient(145deg,#15392c,#081812);box-shadow:inset 0 0 18px rgba(53,214,154,.08),0 0 22px rgba(53,214,154,.08)}
+.profile{background:linear-gradient(145deg,#1b5943,#10281f);color:#eafff5;border:1px solid #34765b}
+.demo{border:1px solid rgba(215,189,131,.45);background:linear-gradient(100deg,rgba(65,48,20,.64),rgba(23,43,33,.92));color:#f3dfb3;box-shadow:inset 0 1px rgba(255,255,255,.04)}
+.panel,.auth-card{background:linear-gradient(145deg,rgba(17,46,36,.97),rgba(8,26,20,.98));border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+.panel{position:relative;overflow:hidden}
+.panel:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(58,213,154,.055),transparent 44%);opacity:.8}
+.hero>.panel:first-child{border-color:#28634d;background:radial-gradient(ellipse at 95% 0%,rgba(42,185,130,.18),transparent 44%),linear-gradient(145deg,#12382b,#091b15)}
+.balance{color:#f4fff9;text-shadow:0 0 34px rgba(53,214,154,.12)}
+.eyebrow{color:#a9c5b7}
+.pill{border-color:#32644f;background:rgba(16,63,46,.48);color:#d8eee2}
+.quick button,.secondary{border:1px solid #285b46;background:linear-gradient(145deg,#14392b,#0b241a);color:#eaf9f1;border-radius:14px;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.quick button:first-child,.primary{background:linear-gradient(110deg,#27c987,#63e5ac);color:#042117;border:1px solid #64e6b0;box-shadow:0 8px 24px rgba(26,190,127,.2)}
+.quick button:hover,.secondary:hover,.menu-item:hover{transform:translateY(-2px);border-color:#53dba5}
+.primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.link{color:var(--gold)}
+.bottom{background:rgba(4,19,14,.9);border-top:1px solid #1c4938;box-shadow:0 -12px 32px rgba(0,0,0,.2);backdrop-filter:blur(20px)}
+.bottom button{color:#a0b7aa}
+.bottom button.active,.bottom button[aria-current="page"]{color:var(--emerald-bright)}
+.menu-item,.account{background:linear-gradient(145deg,#10291f,#0a1c15);border:1px solid #1d4938;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
+.menu-item>span{color:var(--emerald-bright)}
+.account strong{color:#f3fff8}
+.tx-icon{background:#143c2c;color:#80edbd}
+.list-item,.tx,.ledger-row{border-color:#1b3e31}
+.field input,.field select,.auth-form input,.auth-form select{
+ background:#071b13;color:#f2fff8;border:1px solid #28513f;border-radius:13px
+}
+.field input:focus,.auth-form input:focus,.auth-form select:focus{border-color:#43dca4;box-shadow:0 0 0 3px rgba(53,214,154,.12)}
+.field label,.auth-form label{color:#b0c8bb}
+.auth-gate{background:radial-gradient(ellipse at 80% -8%,rgba(29,155,107,.28),transparent 42%),radial-gradient(ellipse at 10% 100%,rgba(14,76,53,.22),transparent 40%),#061411}
+.auth-card{border-color:#285b46;box-shadow:0 24px 80px rgba(0,0,0,.48),0 0 55px rgba(27,160,109,.08)}
+.auth-card h1{letter-spacing:-.035em}
+.auth-card p,.auth-legal{color:#adc3b7}
+.auth-tabs button{background:#081c14;border:1px solid #28513e;color:#cfe3d8;border-radius:12px}
+.auth-tabs button.active{border-color:#43dca4;color:#65e8b4;background:rgba(28,128,87,.18)}
+.auth-warning{border-color:rgba(215,189,131,.45);background:rgba(67,51,24,.38);color:#f0dfb7}
+.auth-foot{color:#8ba99a}
+.side-card{background:radial-gradient(circle at 90% 10%,rgba(63,219,158,.23),transparent 34%),linear-gradient(135deg,#164936,#071a13 78%);border-color:#36745a}
+.card-chip{border-color:#d7bd83;background:linear-gradient(135deg,#e1cc9a88,#ffffff10);box-shadow:0 0 18px rgba(215,189,131,.12)}
+.tax-note{border-left-color:var(--gold);background:#142c22;color:#d3e5db}
+.success,.positive{color:#4de3a9}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #56e3ad;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+
 </style>
 </head>
 <body>
