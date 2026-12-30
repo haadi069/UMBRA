@@ -67,8 +67,8 @@ async function cardWebhook(request:Request,env:Env):Promise<Response>{
  const key=merchantKey(event),occurredAt=new Date(event.occurredAt).toISOString();
  let candidate:any=null;
  if(event.status==="posted"){
-  const prior=await env.CARD_DB.prepare("SELECT occurred_at FROM card_transactions WHERE provider=? AND account_id=? AND merchant_key=? AND status='posted' AND transaction_id<>? ORDER BY occurred_at DESC LIMIT 1").bind(provider,event.accountId,key,event.transactionId).first<{occurred_at:string}>();
-  if(prior){const frequency=recurrenceFor(prior.occurred_at,occurredAt);if(frequency)candidate={frequency,next:nextExpected(occurredAt,frequency),kind:/bill|utilities|utility/i.test(event.category||"")?"bill":"subscription"};}
+  const prior=await env.CARD_DB.prepare("SELECT occurred_at,amount_minor,currency FROM card_transactions WHERE provider=? AND account_id=? AND merchant_key=? AND status='posted' AND transaction_id<>? ORDER BY occurred_at DESC LIMIT 1").bind(provider,event.accountId,key,event.transactionId).first<{occurred_at:string}>();
+  if(prior&&prior.currency===event.currency){const frequency=recurrenceFor(prior.occurred_at,occurredAt),kind=/bill|utilities|utility/i.test(event.category||"")?"bill":"subscription",tolerance=Math.max(100,Math.round(Number(prior.amount_minor)*0.15));if(frequency&&(kind==="bill"||Math.abs(Number(prior.amount_minor)-event.amountMinor)<=tolerance))candidate={frequency,next:nextExpected(occurredAt,frequency),kind};}
  }
  const statements=[
   env.CARD_DB.prepare("INSERT OR IGNORE INTO card_webhook_events(provider,provider_event_id,transaction_id,received_at) VALUES(?,?,?,?)").bind(provider,event.providerEventId,event.transactionId,new Date().toISOString()),
