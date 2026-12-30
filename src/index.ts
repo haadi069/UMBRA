@@ -2,7 +2,84 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { createMcpHandler } from "agents/mcp";
 import { z } from "zod";
 
-interface Env { UMBRA_MCP_TOKEN?: string }
+interface Env {
+ UMBRA_MCP_TOKEN?: string;
+ CARD_WEBHOOK_SECRET?: string;
+ CARD_DB?: D1Database;
+}
+type CardStatus = "pending" | "authorised" | "posted" | "reversed" | "refunded" | "chargeback";
+interface CanonicalCardEvent {
+ providerEventId:string; transactionId:string; accountId:string; cardToken:string;
+ merchantName:string; merchantId?:string; amountMinor:number; currency:string;
+ status:CardStatus; occurredAt:string; category?:string; cardLast4?:string;
+}
+const encoder=new TextEncoder();
+function hex(bytes:ArrayBuffer){return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,"0")).join("");}
+async function validWebhookSignature(secret:string,timestamp:string,raw:string,provided:string){
+ const key=await crypto.subtle.importKey("raw",encoder.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+ const expected=hex(await crypto.subtle.sign("HMAC",key,encoder.encode(timestamp+"."+raw)));
+ const actual=provided.replace(/^sha256=/i,"").toLowerCase();
+ if(actual.length!==expected.length)return false;
+ let diff=0;for(let i=0;i<expected.length;i++)diff|=expected.charCodeAt(i)^actual.charCodeAt(i);
+ return diff===0;
+}
+function validCardEvent(x:any):x is CanonicalCardEvent {
+ const statuses=["pending","authorised","posted","reversed","refunded","chargeback"];
+ return !!x&&typeof x==="object"&&typeof x.providerEventId==="string"&&x.providerEventId.length>0&&x.providerEventId.length<=200&&
+ typeof x.transactionId==="string"&&x.transactionId.length>0&&x.transactionId.length<=200&&
+ typeof x.accountId==="string"&&x.accountId.length>0&&x.accountId.length<=200&&
+ typeof x.cardToken==="string"&&x.cardToken.length>0&&x.cardToken.length<=200&&
+ typeof x.merchantName==="string"&&x.merchantName.trim().length>0&&x.merchantName.length<=120&&
+ (x.merchantId===undefined||typeof x.merchantId==="string")&&Number.isSafeInteger(x.amountMinor)&&x.amountMinor>0&&
+ typeof x.currency==="string"&&/^[A-Z]{3}$/.test(x.currency)&&statuses.includes(x.status)&&
+ typeof x.occurredAt==="string"&&Number.isFinite(Date.parse(x.occurredAt))&&
+ (x.cardLast4===undefined||/^\\d{4}$/.test(x.cardLast4))&&
+ (x.category===undefined||typeof x.category==="string");
+}
+function merchantKey(e:CanonicalCardEvent){return (e.merchantId?"id:"+e.merchantId:"name:"+e.merchantName.toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ")).slice(0,180);}
+function recurrenceFor(previous:string,current:string){
+ const days=Math.round((Date.parse(current)-Date.parse(previous))/86400000);
+ if(days>=6&&days<=8)return "weekly";
+ if(days>=25&&days<=35)return "monthly";
+ if(days>=350&&days<=380)return "yearly";
+ return null;
+}
+function nextExpected(date:string,frequency:string){
+ const d=new Date(date);
+ if(frequency==="weekly")d.setUTCDate(d.getUTCDate()+7);
+ else if(frequency==="yearly")d.setUTCFullYear(d.getUTCFullYear()+1);
+ else {const day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+1);d.setUTCDate(Math.min(day,new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate()));}
+ return d.toISOString();
+}
+async function cardWebhook(request:Request,env:Env):Promise<Response>{
+ if(request.method!=="POST")return new Response("Method not allowed",{status:405,headers:{Allow:"POST"}});
+ if(!env.CARD_DB||!env.CARD_WEBHOOK_SECRET)return Response.json({error:"Card webhook is not configured."},{status:503});
+ const size=Number(request.headers.get("content-length")||0);if(size>65536)return new Response("Payload too large",{status:413});
+ const raw=await request.text();if(raw.length>65536)return new Response("Payload too large",{status:413});
+ const timestamp=request.headers.get("x-umbra-timestamp")||"",signature=request.headers.get("x-umbra-signature")||"";
+ const seconds=Number(timestamp);
+ if(!/^\\d{10}$/.test(timestamp)||!Number.isFinite(seconds)||Math.abs(Date.now()/1000-seconds)>300)return new Response("Stale or invalid timestamp",{status:401});
+ if(!await validWebhookSignature(env.CARD_WEBHOOK_SECRET,timestamp,raw,signature))return new Response("Invalid signature",{status:401});
+ let event:any;try{event=JSON.parse(raw)}catch{return new Response("Invalid JSON",{status:400});}
+ if(!validCardEvent(event))return Response.json({error:"Invalid canonical card event."},{status:400});
+ const provider=(request.headers.get("x-umbra-provider")||"").toLowerCase();
+ if(!/^[a-z0-9-]{2,40}$/.test(provider))return new Response("Invalid provider identifier",{status:400});
+ const key=merchantKey(event);
+ let candidate:any=null;
+ if(event.status==="posted"){
+  const prior=await env.CARD_DB.prepare("SELECT occurred_at FROM card_transactions WHERE provider=? AND account_id=? AND merchant_key=? AND status='posted' AND transaction_id<>? ORDER BY occurred_at DESC LIMIT 1").bind(provider,event.accountId,key,event.transactionId).first<{occurred_at:string}>();
+  if(prior){const frequency=recurrenceFor(prior.occurred_at,event.occurredAt);if(frequency)candidate={frequency,next:nextExpected(event.occurredAt,frequency),kind:/bill|utilities|utility/i.test(event.category||"")?"bill":"subscription"};}
+ }
+ const statements=[
+  env.CARD_DB.prepare("INSERT OR IGNORE INTO card_webhook_events(provider,provider_event_id,transaction_id,received_at) VALUES(?,?,?,?)").bind(provider,event.providerEventId,event.transactionId,new Date().toISOString()),
+  env.CARD_DB.prepare("INSERT INTO card_transactions(provider,transaction_id,account_id,card_token,merchant_name,merchant_id,merchant_key,amount_minor,currency,status,occurred_at,category,card_last4,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(provider,transaction_id) DO UPDATE SET account_id=excluded.account_id,card_token=excluded.card_token,merchant_name=excluded.merchant_name,merchant_id=excluded.merchant_id,merchant_key=excluded.merchant_key,amount_minor=excluded.amount_minor,currency=excluded.currency,status=excluded.status,occurred_at=excluded.occurred_at,category=excluded.category,card_last4=excluded.card_last4,updated_at=excluded.updated_at WHERE excluded.occurred_at>=card_transactions.occurred_at").bind(provider,event.transactionId,event.accountId,event.cardToken,event.merchantName,event.merchantId||null,key,event.amountMinor,event.currency,event.status,event.occurredAt,event.category||null,event.cardLast4||null,new Date().toISOString())
+ ];
+ if(candidate)statements.push(env.CARD_DB.prepare("INSERT INTO recurring_candidates(provider,account_id,merchant_key,merchant_name,kind,frequency,amount_minor,currency,next_expected_at,confidence,updated_at) VALUES(?,?,?,?,?,?,?,?,?,'likely',?) ON CONFLICT(provider,account_id,merchant_key) DO UPDATE SET merchant_name=excluded.merchant_name,kind=excluded.kind,frequency=excluded.frequency,amount_minor=excluded.amount_minor,currency=excluded.currency,next_expected_at=excluded.next_expected_at,confidence='likely',updated_at=excluded.updated_at").bind(provider,event.accountId,key,event.merchantName,candidate.kind,candidate.frequency,event.amountMinor,event.currency,candidate.next,new Date().toISOString()));
+ const results=await env.CARD_DB.batch(statements);
+ const inserted=Number((results[0] as any)?.meta?.changes||0)>0;
+ return Response.json({accepted:true,duplicate:!inserted,transactionStatus:event.status,recurrenceCandidate:inserted?candidate?.kind||null:null},{status:200});
+}
+
 const WEIGHTS = { legalIdentity:15, exportAuthority:15, lawfulOriginAndTitle:15, qualityAndTesting:15, stockAndCapacity:10, quotationTransparency:10, documentationAndLogistics:10, references:5, responsiveness:5 } as const;
 function result(value: unknown) { return { structuredContent:value, content:[{type:"text" as const,text:JSON.stringify(value,null,2)}] }; }
 function round(n:number) { return Math.round((n+Number.EPSILON)*100)/100; }
@@ -14,4 +91,4 @@ function createServer() {
  return server;
 }
 const handler=createMcpHandler(createServer);
-export default { async fetch(request:Request,env:Env,ctx:ExecutionContext):Promise<Response>{const url=new URL(request.url);if(url.pathname==="/health")return Response.json({service:"UMBRA Operations MCP",status:"prototype",liveIntegrations:false});if(url.pathname!=="/mcp")return new Response("Not found",{status:404});const token=env.UMBRA_MCP_TOKEN;if(!token||request.headers.get("authorization")!==`Bearer ${token}`)return new Response("Unauthorized",{status:401,headers:{"WWW-Authenticate":"Bearer"}});return handler(request,env,ctx);} } satisfies ExportedHandler<Env>;
+export default { async fetch(request:Request,env:Env,ctx:ExecutionContext):Promise<Response>{const url=new URL(request.url);if(url.pathname==="/health")return Response.json({service:"UMBRA Operations MCP",status:"prototype",liveIntegrations:false});if(url.pathname==="/webhooks/card")return cardWebhook(request,env);if(url.pathname!=="/mcp")return new Response("Not found",{status:404});const token=env.UMBRA_MCP_TOKEN;if(!token||request.headers.get("authorization")!==`Bearer ${token}`)return new Response("Unauthorized",{status:401,headers:{"WWW-Authenticate":"Bearer"}});return handler(request,env,ctx);} } satisfies ExportedHandler<Env>;
