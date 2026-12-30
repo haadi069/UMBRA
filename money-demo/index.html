@@ -117,9 +117,9 @@ document.getElementById("receiveAmount").value="";document.getElementById("recei
 });
 document.getElementById("requestForm").addEventListener("submit",e=>{
 e.preventDefault();const amount=Math.round(Number(document.getElementById("requestAmount").value)*100)/100,ref=document.getElementById("requestReference").value.trim()||"Demo payment request";
-if(!Number.isFinite(amount)||amount<=0||amount>100000)return;
+if(!Number.isFinite(amount)||amount<0.01||amount>100000){document.getElementById("requestMessage").className="danger";document.getElementById("requestMessage").textContent="Enter a valid request amount between £0.01 and £100,000.";return;}
 state.paymentRequests.unshift({id:"REQ-"+Date.now().toString(36).toUpperCase(),amount,reference:ref,date:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})});
-save();renderReceive();document.getElementById("requestAmount").value="";document.getElementById("requestReference").value="";
+save();renderReceive();document.getElementById("requestAmount").value="";document.getElementById("requestReference").value="";document.getElementById("requestMessage").className="success";document.getElementById("requestMessage").textContent="Demo payment request saved in this browser only. No request was sent.";
 });
 document.getElementById("receiveAccounts").addEventListener("click",async e=>{
 const btn=e.target.closest(".copy-details");if(!btn)return;
